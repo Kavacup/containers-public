@@ -138,6 +138,114 @@ TEST(VectorTest, Swap) {
   EXPECT_EQ(v2.size(), 3);
 }
 
+// Добавить в namespace s21::test
+
+TEST(ListTest, DefaultConstructor) {
+  s21::list<int> l;
+  EXPECT_TRUE(l.empty());
+  EXPECT_EQ(l.size(), 0);
+}
+
+TEST(ListTest, InitializerListConstructor) {
+  s21::list<int> l = {1, 2, 3};
+  EXPECT_EQ(l.size(), 3);
+  EXPECT_EQ(l.front(), 1);
+  EXPECT_EQ(l.back(), 3);
+}
+
+TEST(ListTest, PushBack) {
+  s21::list<int> l;
+  l.push_back(1);
+  l.push_back(2);
+  EXPECT_EQ(l.size(), 2);
+  EXPECT_EQ(l.back(), 2);
+}
+
+TEST(ListTest, PushFront) {
+  s21::list<int> l;
+  l.push_front(1);
+  l.push_front(2);
+  EXPECT_EQ(l.size(), 2);
+  EXPECT_EQ(l.front(), 2);
+}
+
+TEST(ListTest, PopBack) {
+  s21::list<int> l = {1, 2, 3};
+  l.pop_back();
+  EXPECT_EQ(l.size(), 2);
+  EXPECT_EQ(l.back(), 2);
+}
+
+TEST(ListTest, PopFront) {
+  s21::list<int> l = {1, 2, 3};
+  l.pop_front();
+  EXPECT_EQ(l.size(), 2);
+  EXPECT_EQ(l.front(), 2);
+}
+
+TEST(ListTest, Insert) {
+  s21::list<int> l = {1, 3};
+  auto it = l.begin();
+  ++it;
+  l.insert(it, 2);
+  EXPECT_EQ(l.size(), 3);
+  auto res_it = l.begin();
+  ++res_it;
+  EXPECT_EQ(*res_it, 2);
+}
+
+TEST(ListTest, Erase) {
+  s21::list<int> l = {1, 2, 3};
+  auto it = l.begin();
+  ++it;
+  l.erase(it);
+  EXPECT_EQ(l.size(), 2);
+  EXPECT_EQ(l.front(), 1);
+  EXPECT_EQ(l.back(), 3);
+}
+
+TEST(ListTest, Swap) {
+  s21::list<int> l1 = {1, 2, 3};
+  s21::list<int> l2 = {4, 5};
+  l1.swap(l2);
+  EXPECT_EQ(l1.size(), 2);
+  EXPECT_EQ(l2.size(), 3);
+  EXPECT_EQ(l1.front(), 4);
+  EXPECT_EQ(l2.front(), 1);
+}
+
+TEST(ListTest, InsertMany) {
+  s21::list<int> l = {1, 4};
+  auto it = l.begin();
+  ++it;
+  l.insert_many(it, 2, 3);
+  EXPECT_EQ(l.size(), 4);
+  auto res_it = l.begin();
+  EXPECT_EQ(*res_it, 1);
+  ++res_it;
+  EXPECT_EQ(*res_it, 2);
+  ++res_it;
+  EXPECT_EQ(*res_it, 3);
+  ++res_it;
+  EXPECT_EQ(*res_it, 4);
+}
+
+TEST(ListTest, InsertManyFront) {
+  s21::list<int> l;
+  l.insert_many_front(1, 2, 3);
+  EXPECT_EQ(l.size(), 3);
+  EXPECT_EQ(l.front(), 1);
+  EXPECT_EQ(l.back(), 3);
+}
+
+TEST(ListTest, InsertManyBack) {
+  s21::list<int> l;
+  l.insert_many_back(1, 2, 3);
+  EXPECT_EQ(l.size(), 3);
+  EXPECT_EQ(l.front(), 1);
+  EXPECT_EQ(l.back(), 3);
+}
+
 }  // namespace test
 }  // namespace s21
 

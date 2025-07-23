@@ -25,7 +25,7 @@ clean:
 	rm -rf $(BUILD_DIR)
 
 clang-format:
-	cd ../materials/linters/ && clang-format -i ../../src/*.cpp ../../src/include/*.h ../../src/include/vector/*.tpp ../../src/include/vector/*.h
+	cd ../materials/linters/ && clang-format -i ../../src/*.cpp ../../src/include/*.h ../../src/include/vector/* ../../src/include/list/*
 
 valgrind:
 	make all
