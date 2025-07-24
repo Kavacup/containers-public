@@ -1977,6 +1977,170 @@ TEST(MapTest, ReplaceConstAt) {
   EXPECT_EQ(cm.size(), 1);
 }
 
+TEST(MapTest, EmptyInsertAssign) {
+  map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  auto pair = map.insert_or_assign(1, 5);
+  EXPECT_EQ(map[1], 5);
+  EXPECT_EQ(map.at(1), 5);
+  EXPECT_EQ(map.size(), 1);
+  EXPECT_EQ(pair.first, map.find(1));
+  EXPECT_TRUE(pair.second);
+}
+
+TEST(MapTest, InsertAssignExisting) {
+  map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  map.insert(1, 91);
+  auto pair = map.insert_or_assign(1, 5);
+  EXPECT_EQ(map[1], 5);
+  EXPECT_EQ(map.at(1), 5);
+  EXPECT_EQ(map.size(), 1);
+  EXPECT_EQ(pair.first, map.find(1));
+  EXPECT_FALSE(pair.second);
+}
+
+TEST(MapTest, EraseOnly) {
+  map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  map.insert(1, 91);
+  auto it = map.find(1);
+  map.erase(it);
+  EXPECT_EQ(map.size(), 0);
+}
+
+TEST(MapTest, EraseKey) {
+  map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  map.insert(1, 91);
+  map.insert(2, 92);
+  auto it = map.find(1);
+  map.erase(it);
+  EXPECT_EQ(map.size(), 1);
+  EXPECT_TRUE(map.find(1) == map.end());
+  EXPECT_EQ(map.at(2), 92);
+}
+
+TEST(MapTest, EraseOnlyConst) {
+  map<int, int> m;
+  ASSERT_TRUE(m.empty());
+  m.insert(1, 91);
+  auto it = m.cbegin();
+  ASSERT_EQ((*it).first, 1);
+  m.erase(it);
+  EXPECT_EQ(m.size(), 0);
+}
+
+TEST(MapTest, EraseKeyConst) {
+  map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  map.insert(1, 91);
+  map.insert(2, 92);
+  auto it = map.cbegin();
+  ASSERT_EQ((*it).first, 1);
+  map.erase(it);
+  EXPECT_EQ(map.size(), 1);
+  EXPECT_TRUE(map.find(1) == map.end());
+  EXPECT_EQ(map.at(2), 92);
+}
+
+TEST(MapTest, Swap) {
+  map<int, int> map1;
+  map1.insert(1, 91);
+  map1.insert(2, 92);
+  map<int, int> map2;
+  map2.insert(3, 93);
+  map2.insert(4, 94);
+  map1.swap(map2);
+  EXPECT_EQ(map1.at(3), 93);
+  EXPECT_EQ(map1.at(4), 94);
+  EXPECT_EQ(map2.at(1), 91);
+  EXPECT_EQ(map2.at(2), 92);
+}
+
+TEST(MapTest, MergeDiff) {
+  map<int, int> map1;
+  map1.insert(1, 91);
+  map1.insert(2, 92);
+  map<int, int> map2;
+  map2.insert(3, 93);
+  map2.insert(4, 94);
+  map1.merge(map2);
+  EXPECT_EQ(map1.at(1), 91);
+  EXPECT_EQ(map1.at(2), 92);
+  EXPECT_EQ(map1.at(3), 93);
+  EXPECT_EQ(map1.at(4), 94);
+  EXPECT_EQ(map2.size(), 0);
+}
+
+TEST(MapTest, MergeEqual) {
+  map<int, int> map1;
+  map1.insert(1, 91);
+  map1.insert(2, 92);
+  map<int, int> map2;
+  map2.insert(1, 5);
+  map2.insert(3, 93);
+  map2.insert(4, 94);
+  map1.merge(map2);
+  EXPECT_EQ(map1.at(1), 91);
+  EXPECT_EQ(map1.at(2), 92);
+  EXPECT_EQ(map1.at(3), 93);
+  EXPECT_EQ(map1.at(4), 94);
+  EXPECT_EQ(map2.size(), 1);
+  EXPECT_EQ(map2.at(1), 5);
+}
+
+TEST(MapTest, IteratorAssign) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.begin();
+  auto it2 = it;
+  ASSERT_EQ((*it).first, 1);
+  ASSERT_EQ((*it).second, 1);
+  ASSERT_EQ((*it2).first, 1);
+  ASSERT_EQ((*it2).second, 1);
+  ++it;
+  ASSERT_EQ((*it).first, 2);
+  ASSERT_EQ((*it).second, 2);
+  ++it;
+  ASSERT_EQ((*it).first, 3);
+  ASSERT_EQ((*it).second, 3);
+  ++it2;
+  ASSERT_EQ((*it2).first, 2);
+  ASSERT_EQ((*it2).second, 2);
+  ++it2;
+  ASSERT_EQ((*it2).first, 3);
+  ASSERT_EQ((*it2).second, 3);
+}
+
+TEST(MapTest, IteratorAssignEnd) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.end();
+  auto it2 = it;
+  EXPECT_TRUE(it == it2);
+  EXPECT_TRUE(it2 == m.end());
+}
+
+TEST(MapTest, IteratorDiffMaps) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  map<int, int> m2;
+  m2[1] = 1;
+  m2[2] = 2;
+  m2[3] = 3;
+  EXPECT_FALSE(m.begin() == m2.begin());
+  EXPECT_FALSE(m.end() == m2.end());
+  EXPECT_TRUE(m.begin() != m2.begin());
+  EXPECT_TRUE(m.end() != m2.end());
+}
+
 }  // namespace test
 }  // namespace s21
 

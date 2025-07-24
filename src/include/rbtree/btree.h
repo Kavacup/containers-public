@@ -24,6 +24,12 @@ class Btree {
     else
       root_ = nullptr;
   }
+  Btree(Btree<K, T> &&tree) {
+    root_ = tree.root_;
+    size_ = tree.size_;
+    tree.root_ = nullptr;
+    tree.size_ = 0;
+  }
   ~Btree() { delete root_; }
 
   size_t Size() const { return size_; }

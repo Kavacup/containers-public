@@ -26,6 +26,7 @@ map<Key, T>::map(const map& m) {
     tree_.Add((*it).first, (*it).second);
   }
 }
+
 template <typename Key, typename T>
 map<Key, T>::map(map&& m) {
   tree_ = std::move(m.tree_);
@@ -74,12 +75,22 @@ typename map<Key, T>::const_iterator map<Key, T>::begin() const noexcept {
 }
 
 template <typename Key, typename T>
+typename map<Key, T>::const_iterator map<Key, T>::cbegin() const noexcept {
+  return const_iterator(*this, true);
+}
+
+template <typename Key, typename T>
 typename map<Key, T>::iterator map<Key, T>::end() noexcept {
   return iterator(*this, false);
 }
 
 template <typename Key, typename T>
 typename map<Key, T>::const_iterator map<Key, T>::end() const noexcept {
+  return const_iterator(*this, false);
+}
+
+template <typename Key, typename T>
+typename map<Key, T>::const_iterator map<Key, T>::cend() const noexcept {
   return const_iterator(*this, false);
 }
 
@@ -134,12 +145,12 @@ std::pair<typename map<Key, T>::iterator, bool> map<Key, T>::insert_or_assign(
 
 template <typename Key, typename T>
 void map<Key, T>::erase(iterator pos) {
-  tree_.Remove(pos->first);
+  tree_.Remove((*pos).first);
 }
 
 template <typename Key, typename T>
 void map<Key, T>::erase(const_iterator pos) {
-  tree_.Remove(pos->first);
+  tree_.Remove((*pos).first);
 }
 
 template <typename Key, typename T>
@@ -150,7 +161,7 @@ void map<Key, T>::swap(map& other) {
 template <typename Key, typename T>
 void map<Key, T>::merge(map& other) {
   for (auto it = other.begin(); it != other.end(); ++it) {
-    bool inserted = tree_.Add(it->first, it->second);
+    bool inserted = tree_.Add((*it).first, (*it).second);
     if (inserted) other.erase(it);
   }
 }
@@ -200,7 +211,7 @@ bool map<Key, T>::MapIterator::operator==(const MapIterator& it) const {
   bool isEqual = true;
   if (isSet_ != it.isSet_)
     isEqual = false;
-  else if (isSet_ && it_ != it.it_)
+  else if (it_ != it.it_)
     isEqual = false;
   return isEqual;
 }
@@ -310,7 +321,7 @@ bool map<Key, T>::MapConstIterator::operator==(
   bool isEqual = true;
   if (isSet_ != it.isSet_)
     isEqual = false;
-  else if (isSet_ && it_ != it.it_)
+  else if (it_ != it.it_)
     isEqual = false;
   return isEqual;
 }

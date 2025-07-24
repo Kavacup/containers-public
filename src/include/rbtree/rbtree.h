@@ -24,6 +24,12 @@ class RBtree : public Btree<K, T> {
     else
       this->root_ = nullptr;
   }
+  RBtree(RBtree<K, T> &&tree) {
+    this->root_ = tree.root_;
+    this->size_ = tree.size_;
+    tree.root_ = nullptr;
+    tree.size_ = 0;
+  }
 
   bool Add(const K &key, const T &value) override {
     Node *prev = nullptr;

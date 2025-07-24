@@ -97,6 +97,13 @@ class map {
    *
    * @returns Iterator past the last element
    */
+  const_iterator cbegin() const noexcept;
+  /**
+   * @brief Returns an iterator past the last element of *this.
+   * This returned iterator only acts as a sentinel
+   *
+   * @returns Iterator past the last element
+   */
   iterator end() noexcept;
   /**
    * @brief Returns an iterator past the last element of *this.
@@ -105,6 +112,13 @@ class map {
    * @returns Iterator past the last element
    */
   const_iterator end() const noexcept;
+  /**
+   * @brief Returns an iterator past the last element of *this.
+   * This returned iterator only acts as a sentinel
+   *
+   * @returns Iterator past the last element
+   */
+  const_iterator cend() const noexcept;
 
   /**
    * Checks if the container has no elements
