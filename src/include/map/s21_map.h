@@ -21,8 +21,8 @@ class map {
   using reference = value_type&;
   using const_reference = const value_type&;
 
-  using iterator = MapIterator<K, T>;
-  using const_iterator = MapConstIterator<K, T>;
+  using iterator = typename map::MapIterator;
+  using const_iterator = typename map::MapConstIterator;
 
   /**
    * Create empty map
@@ -200,6 +200,25 @@ class map {
    * @returns true if there is such an element, otherwise false.
    */
   bool contains(const Key& key) const;
+
+  /**
+   * Finds an element with key equivalent to key
+   *
+   * @param key value of the element to search for
+   *
+   * @returns An iterator to the requested element. If no such element is found,
+   * past-the-end (see end()) iterator is returned
+   */
+  iterator find(const Key& key);
+  /**
+   * Finds an element with key equivalent to key
+   *
+   * @param key value of the element to search for
+   *
+   * @returns An iterator to the requested element. If no such element is found,
+   * past-the-end (see end()) iterator is returned
+   */
+  const_iterator find(const Key& key) const;
 
  public:
   class MapIterator {
