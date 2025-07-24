@@ -4,6 +4,7 @@
 
 #include <exception>
 #include <limits>
+#include <memory>
 
 #include "s21_map.h"
 
@@ -176,7 +177,7 @@ typename map<Key, T>::const_iterator map<Key, T>::find(const Key& key) const {
 template <typename Key, typename T>
 map<Key, T>::MapIterator::MapIterator(const map<Key, T>* map, bool isSet) {
   map_rawptr_ = map;
-  map_ptr_ = std::make_shared<map<Key, T>>(*map);
+  map_ptr_ = std::make_shared<s21::map<Key, T>>(*map);
   isSet_ = isSet;
   if (isSet_) key_ = map_ptr_->tree_.GetLeastKey();
 }
@@ -211,7 +212,7 @@ typename map<Key, T>::MapIterator& map<Key, T>::MapIterator::operator=(
     const MapIterator& it) {
   if (this != &it) {
     map_rawptr_ = it.map_rawptr_;
-    map_ptr_ = std::make_shared<map<Key, T>>(*(it.map_ptr_));
+    map_ptr_ = std::make_shared<s21::map<Key, T>>(*(it.map_ptr_));
     isSet_ = it.isSet_;
     key_ = it.key_;
   }
@@ -279,7 +280,7 @@ template <typename Key, typename T>
 map<Key, T>::MapConstIterator::MapConstIterator(const map<Key, T>* map,
                                                 bool isSet) {
   map_rawptr_ = map;
-  map_ptr_ = std::make_shared<map<Key, T>>(*map);
+  map_ptr_ = std::make_shared<s21::map<Key, T>>(*map);
   isSet_ = isSet;
   if (isSet_) key_ = map_ptr_->tree_.GetLeastKey();
 }

@@ -1853,6 +1853,12 @@ TEST(ReverseIteratorsRB, IteratorDifferentNodes) {
   EXPECT_FALSE(it1 == it2);
 }
 
+TEST(MapTest, DefaultConstructor) {
+  map<int, int> map;
+  EXPECT_EQ(map.size(), 0);
+  EXPECT_TRUE(map.empty());
+}
+
 }  // namespace test
 }  // namespace s21
 

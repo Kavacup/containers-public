@@ -14,6 +14,9 @@ class map {
   RBtree<Key, T> tree_;
 
  public:
+  class MapIterator;
+  class MapConstIterator;
+
   using key_type = Key;
   using mapped_type = T;
   using value_type = std::pair<const Key, T>;
@@ -21,8 +24,8 @@ class map {
   using reference = value_type&;
   using const_reference = const value_type&;
 
-  using iterator = typename map::MapIterator;
-  using const_iterator = typename map::MapConstIterator;
+  using iterator = MapIterator;
+  using const_iterator = MapConstIterator;
 
   /**
    * Create empty map

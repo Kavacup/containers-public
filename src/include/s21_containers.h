@@ -2,6 +2,7 @@
 #define S21_CONTAINERS_H
 
 #include "list/s21_list.h"
+#include "map/s21_map.h"
 #include "vector/s21_vector.h"
 
 #endif
