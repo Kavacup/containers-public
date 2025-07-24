@@ -150,9 +150,14 @@ class Btree {
     return *this;
   }
 
+  size_t MaxSize() const {
+    return std::numeric_limits<size_t>::max() / sizeof(Node);
+  }
+
  public:
   class Iterator {
    public:
+    Iterator() : tree_rawptr_(nullptr), tree_ptr_(nullptr), isSet_(false) {}
     Iterator(const Btree<K, T> *tree, bool isSet)
         : tree_rawptr_(const_cast<Btree<K, T> *>(tree)),
           tree_ptr_(std::make_shared<Btree<K, T>>(*tree)),
@@ -166,6 +171,17 @@ class Btree {
           tree_ptr_(std::make_shared<Btree<K, T>>(*it.tree_ptr_)),
           isSet_(it.isSet_),
           key_(it.key_) {}
+
+    Iterator(Btree<K, T>::Iterator &&it) {
+      tree_rawptr_ = it.tree_rawptr_;
+      tree_ptr_ = std::move(it.tree_ptr_);
+      isSet_ = it.isSet_;
+      key_ = it.key_;
+      it.tree_rawptr_ = nullptr;
+      it.tree_ptr_ = nullptr;
+      it.isSet_ = false;
+      it.key_ = 0;
+    }
 
     bool operator==(const Iterator &it) const {
       bool isEqual = true;
@@ -246,6 +262,8 @@ class Btree {
 
   class ReverseIterator {
    public:
+    ReverseIterator()
+        : tree_rawptr_(nullptr), tree_ptr_(nullptr), isSet_(false) {}
     ReverseIterator(const Btree<K, T> *tree, bool isSet)
         : tree_rawptr_(const_cast<Btree<K, T> *>(tree)),
           tree_ptr_(std::make_shared<Btree<K, T>>(*tree)),
@@ -259,6 +277,17 @@ class Btree {
           tree_ptr_(std::make_shared<Btree<K, T>>(*it.tree_ptr_)),
           isSet_(it.isSet_),
           key_(it.key_) {}
+
+    ReverseIterator(Btree<K, T>::ReverseIterator &&it) {
+      tree_rawptr_ = it.tree_rawptr_;
+      tree_ptr_ = std::move(it.tree_ptr_);
+      isSet_ = it.isSet_;
+      key_ = it.key_;
+      it.tree_rawptr_ = nullptr;
+      it.tree_ptr_ = nullptr;
+      it.isSet_ = false;
+      it.key_ = 0;
+    }
 
     bool operator==(const ReverseIterator &it) const {
       bool isEqual = true;

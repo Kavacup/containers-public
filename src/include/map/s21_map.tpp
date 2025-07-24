@@ -3,6 +3,7 @@
 #define S21_MAP_TPP_
 
 #include <exception>
+#include <iostream>
 #include <limits>
 #include <memory>
 
@@ -65,22 +66,22 @@ typename map<Key, T>::mapped_type& map<Key, T>::operator[](const Key& key) {
 
 template <typename Key, typename T>
 typename map<Key, T>::iterator map<Key, T>::begin() noexcept {
-  return iterator(this, true);
+  return iterator(*this, true);
 }
 
 template <typename Key, typename T>
 typename map<Key, T>::const_iterator map<Key, T>::begin() const noexcept {
-  return const_iterator(this, true);
+  return const_iterator(*this, true);
 }
 
 template <typename Key, typename T>
 typename map<Key, T>::iterator map<Key, T>::end() noexcept {
-  return iterator(this, false);
+  return iterator(*this, false);
 }
 
 template <typename Key, typename T>
 typename map<Key, T>::const_iterator map<Key, T>::end() const noexcept {
-  return const_iterator(this, false);
+  return const_iterator(*this, false);
 }
 
 template <typename Key, typename T>
@@ -95,7 +96,7 @@ typename map<Key, T>::size_type map<Key, T>::size() const noexcept {
 
 template <typename Key, typename T>
 typename map<Key, T>::size_type map<Key, T>::max_size() const noexcept {
-  return std::numeric_limits<size_type>::max() / sizeof(T) / 2;
+  return tree_.MaxSize();
 }
 
 template <typename Key, typename T>
@@ -163,41 +164,42 @@ bool map<Key, T>::contains(const Key& key) const {
 template <typename Key, typename T>
 typename map<Key, T>::iterator map<Key, T>::find(const Key& key) {
   auto it = begin();
-  while (it != end() && it.Key() != key) ++it;
+  while (it != end() && (*it).first != key) {
+    std::cout << "garbage" << std::endl;
+    ++it;
+  }
   return it;
 }
 
 template <typename Key, typename T>
 typename map<Key, T>::const_iterator map<Key, T>::find(const Key& key) const {
   auto it = begin();
-  while (it != end() && it.Key() != key) ++it;
+  while (it != end() && (*it).first != key) {
+    std::cout << "garbage" << std::endl;
+    ++it;
+  }
   return it;
 }
 
 template <typename Key, typename T>
-map<Key, T>::MapIterator::MapIterator(const map<Key, T>* map, bool isSet) {
-  map_rawptr_ = map;
-  map_ptr_ = std::make_shared<s21::map<Key, T>>(*map);
+map<Key, T>::MapIterator::MapIterator(const map<Key, T>& map, bool isSet) {
+  it_ = map.tree_.Begin();
   isSet_ = isSet;
-  if (isSet_) key_ = map_ptr_->tree_.GetLeastKey();
+  if (it_ == map.tree_.End()) isSet_ = false;
 }
 
 template <typename Key, typename T>
 map<Key, T>::MapIterator::MapIterator(const map<Key, T>::MapIterator& it) {
-  map_rawptr_ = it.map_rawptr_;
-  map_ptr_ = it.map_ptr_;
+  it_ = it.it_;
   isSet_ = it.isSet_;
-  key_ = it.key_;
 }
 
 template <typename Key, typename T>
 bool map<Key, T>::MapIterator::operator==(const MapIterator& it) const {
   bool isEqual = true;
-  if (map_rawptr_ != it.map_rawptr_)
+  if (isSet_ != it.isSet_)
     isEqual = false;
-  else if (isSet_ != it.isSet_)
-    isEqual = false;
-  else if (isSet_ && key_ != it.key_)
+  else if (isSet_ && it_ != it.it_)
     isEqual = false;
   return isEqual;
 }
@@ -211,10 +213,8 @@ template <typename Key, typename T>
 typename map<Key, T>::MapIterator& map<Key, T>::MapIterator::operator=(
     const MapIterator& it) {
   if (this != &it) {
-    map_rawptr_ = it.map_rawptr_;
-    map_ptr_ = std::make_shared<s21::map<Key, T>>(*(it.map_ptr_));
+    it_ = it.it_;
     isSet_ = it.isSet_;
-    key_ = it.key_;
   }
   return *this;
 }
@@ -223,7 +223,7 @@ template <typename Key, typename T>
 typename map<Key, T>::MapIterator& map<Key, T>::MapIterator::operator++() {
   if (isSet_) {
     try {
-      key_ = map_rawptr_->tree_.GetNextKey(key_);
+      ++it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -236,7 +236,7 @@ typename map<Key, T>::MapIterator map<Key, T>::MapIterator::operator++(int) {
   auto it = *this;
   if (isSet_) {
     try {
-      key_ = map_rawptr_->tree_.GetNextKey(key_);
+      ++it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -248,7 +248,7 @@ template <typename Key, typename T>
 typename map<Key, T>::MapIterator& map<Key, T>::MapIterator::operator--() {
   if (isSet_) {
     try {
-      key_ = map_rawptr_->tree_.GetPrevKey(key_);
+      ++it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -261,7 +261,7 @@ typename map<Key, T>::MapIterator map<Key, T>::MapIterator::operator--(int) {
   auto it = *this;
   if (isSet_) {
     try {
-      key_ = map_rawptr_->tree_.GetPrevKey(key_);
+      ++it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -270,38 +270,34 @@ typename map<Key, T>::MapIterator map<Key, T>::MapIterator::operator--(int) {
 }
 
 template <typename Key, typename T>
-typename map<Key, T>::value_type& map<Key, T>::MapIterator::operator*() const {
+typename map<Key, T>::value_type map<Key, T>::MapIterator::operator*() const {
   if (!isSet_) throw std::out_of_range("Out of range");
-  auto value = map_ptr_->tree_.Get(key_);
-  return std::make_pair(key_, value);
+  auto key = it_.Key();
+  auto value = *it_;
+  return std::make_pair(key, value);
 }
 
 template <typename Key, typename T>
-map<Key, T>::MapConstIterator::MapConstIterator(const map<Key, T>* map,
+map<Key, T>::MapConstIterator::MapConstIterator(const map<Key, T>& map,
                                                 bool isSet) {
-  map_rawptr_ = map;
-  map_ptr_ = std::make_shared<s21::map<Key, T>>(*map);
+  it_ = map.tree_.Begin();
   isSet_ = isSet;
-  if (isSet_) key_ = map_ptr_->tree_.GetLeastKey();
+  if (it_ == map.tree_.End()) isSet_ = false;
 }
 
 template <typename Key, typename T>
 map<Key, T>::MapConstIterator::MapConstIterator(const MapConstIterator& it) {
-  map_rawptr_ = it.map_rawptr_;
-  map_ptr_ = it.map_ptr_;
+  it_ = it.it_;
   isSet_ = it.isSet_;
-  key_ = it.key_;
 }
 
 template <typename Key, typename T>
 bool map<Key, T>::MapConstIterator::operator==(
     const MapConstIterator& it) const {
   bool isEqual = true;
-  if (map_rawptr_ != it.map_rawptr_)
+  if (isSet_ != it.isSet_)
     isEqual = false;
-  else if (isSet_ != it.isSet_)
-    isEqual = false;
-  else if (isSet_ && key_ != it.key_)
+  else if (isSet_ && it_ != it.it_)
     isEqual = false;
   return isEqual;
 }
@@ -316,10 +312,8 @@ template <typename Key, typename T>
 map<Key, T>::MapConstIterator& map<Key, T>::MapConstIterator::operator=(
     const MapConstIterator& it) {
   if (this != &it) {
-    map_rawptr_ = it.map_rawptr_;
-    map_ptr_ = std::make_shared<map<Key, T>>(*(it.map_ptr_));
+    it_ = it.it_;
     isSet_ = it.isSet_;
-    key_ = it.key_;
   }
   return *this;
 }
@@ -328,7 +322,7 @@ template <typename Key, typename T>
 map<Key, T>::MapConstIterator& map<Key, T>::MapConstIterator::operator++() {
   if (isSet_) {
     try {
-      key_ = map_rawptr_->tree_.GetNextKey(key_);
+      ++it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -341,7 +335,7 @@ map<Key, T>::MapConstIterator map<Key, T>::MapConstIterator::operator++(int) {
   auto it = *this;
   if (isSet_) {
     try {
-      key_ = map_rawptr_->tree_.GetNextKey(key_);
+      ++it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -353,7 +347,7 @@ template <typename Key, typename T>
 map<Key, T>::MapConstIterator& map<Key, T>::MapConstIterator::operator--() {
   if (isSet_) {
     try {
-      key_ = map_rawptr_->tree_.GetPrevKey(key_);
+      ++it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -366,7 +360,7 @@ map<Key, T>::MapConstIterator map<Key, T>::MapConstIterator::operator--(int) {
   auto it = *this;
   if (isSet_) {
     try {
-      key_ = map_rawptr_->tree_.GetPrevKey(key_);
+      ++it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -375,11 +369,12 @@ map<Key, T>::MapConstIterator map<Key, T>::MapConstIterator::operator--(int) {
 }
 
 template <typename Key, typename T>
-const typename map<Key, T>::value_type&
+const typename map<Key, T>::value_type
 map<Key, T>::MapConstIterator::operator*() const {
   if (!isSet_) throw std::out_of_range("Out of range");
-  auto value = map_ptr_->tree_.Get(key_);
-  return std::make_pair(key_, value);  // const_casr
+  auto key = it_.Key();
+  auto value = *it_;
+  return std::make_pair(key, value);  // const_cast?
 }
 
 }  // namespace s21

@@ -1859,6 +1859,37 @@ TEST(MapTest, DefaultConstructor) {
   EXPECT_TRUE(map.empty());
 }
 
+TEST(MapTest, MaxSize) {
+  map<int, int> map;
+  std::map<int, int> std_map;
+  EXPECT_LE(map.max_size(), std_map.max_size());
+}
+
+TEST(MapTest, EmptyClear) {
+  map<int, int> map;
+  EXPECT_TRUE(map.empty());
+  map.clear();
+  EXPECT_TRUE(map.empty());
+}
+
+TEST(MapTest, EmptyFind) {
+  map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  EXPECT_TRUE(map.find(1) == map.end());
+}
+
+TEST(MapTest, EmptyConstFind) {
+  const map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  EXPECT_TRUE(map.find(1) == map.end());
+}
+
+TEST(MapTest, EmptyContains) {
+  map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  EXPECT_FALSE(map.contains(1));
+}
+
 }  // namespace test
 }  // namespace s21
 

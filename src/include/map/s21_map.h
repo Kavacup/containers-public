@@ -226,7 +226,7 @@ class map {
  public:
   class MapIterator {
    public:
-    MapIterator(const map<Key, T>* map, bool isSet);
+    MapIterator(const map<Key, T>& map, bool isSet);
     MapIterator(const map<Key, T>::MapIterator& it);
 
     bool operator==(const MapIterator& it) const;
@@ -238,19 +238,17 @@ class map {
     MapIterator& operator--();
     MapIterator operator--(int);
 
-    value_type& operator*() const;
+    value_type operator*() const;
 
    private:
-    map<Key, T>* map_rawptr_;
-    std::shared_ptr<map<Key, T>> map_ptr_;
+    RBtree<Key, T>::Iterator it_;
     bool isSet_;
-    Key key_;
   };
   friend class MapIterator;
 
   class MapConstIterator {
    public:
-    MapConstIterator(const map<Key, T>* map, bool isSet);
+    MapConstIterator(const map<Key, T>& map, bool isSet);
     MapConstIterator(const map<Key, T>::MapConstIterator& it);
 
     bool operator==(const MapConstIterator& it) const;
@@ -262,13 +260,11 @@ class map {
     MapConstIterator& operator--();
     MapConstIterator operator--(int);
 
-    const value_type& operator*() const;
+    const value_type operator*() const;
 
    private:
-    map<Key, T>* map_rawptr_;
-    std::shared_ptr<map<Key, T>> map_ptr_;
+    RBtree<Key, T>::Iterator it_;
     bool isSet_;
-    Key key_;
   };
   friend class MapConstIterator;
 };
