@@ -234,13 +234,13 @@ typename list<T>::iterator list<T>::insert_many(iterator pos, Args&&... args) {
   if (first_new) {
     first_new->prev = prev_node;
     last_new->next = pos_node;
-    
+
     if (prev_node) {
       prev_node->next = first_new;
     } else {
       head_->next = first_new;
     }
-    
+
     pos_node->prev = last_new;
     size_ += sizeof...(args);
     return iterator(first_new);
