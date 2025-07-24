@@ -36,6 +36,18 @@ class Btree {
     size_ = 0;
   }
 
+  bool Contains(const K &key) const {
+    Node *node = root_;
+    while (node && key != node->Key()) {
+      if (key < node->Key()) {
+        node = node->Left();
+      } else {
+        node = node->Right();
+      }
+    }
+    return node != nullptr;
+  }
+
   T &Get(const K &key) const {
     Node *node = root_;
     while (node && key != node->Key()) {
@@ -74,6 +86,12 @@ class Btree {
     }
     size_++;
     return true;
+  }
+
+  Iterator Find(const K &key) const {
+    auto it = Begin();
+    while (it != End() && it.Key() != key) ++it;
+    return it;
   }
 
   virtual bool Remove(const K &key) {
@@ -125,13 +143,6 @@ class Btree {
     delete node;
     size_--;
     return true;
-  }
-
-  void Keys() const {
-    if (root_ == nullptr) return;
-    TraverseAllLRT([](const Node *node, [[maybe_unused]] size_t level) {
-      std::cout << std::string(1, ' ') << node->Key() << std::endl;
-    });
   }
 
   Btree<K, T> &operator=(const Btree<K, T> &tree) {
