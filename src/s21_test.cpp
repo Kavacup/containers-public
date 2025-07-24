@@ -1890,6 +1890,93 @@ TEST(MapTest, EmptyContains) {
   EXPECT_FALSE(map.contains(1));
 }
 
+TEST(MapTest, EmptyAt) {
+  map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  EXPECT_THROW(map.at(1), std::out_of_range);
+}
+
+TEST(MapTest, EmptyBracketsInsertion) {
+  map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  map[1] = 5;
+  EXPECT_EQ(map[1], 5);
+  EXPECT_EQ(map.at(1), 5);
+  EXPECT_EQ(map.size(), 1);
+}
+
+TEST(MapTest, EmptyInsertPair) {
+  map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  auto pair = map.insert({1, 5});
+  EXPECT_EQ(map[1], 5);
+  EXPECT_EQ(map.at(1), 5);
+  EXPECT_EQ(map.size(), 1);
+  EXPECT_EQ(pair.first, map.find(1));
+  EXPECT_TRUE(pair.second);
+}
+
+TEST(MapTest, EmptyInsert) {
+  map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  auto pair = map.insert(1, 5);
+  EXPECT_EQ(map[1], 5);
+  EXPECT_EQ(map.at(1), 5);
+  EXPECT_EQ(map.size(), 1);
+  EXPECT_EQ(pair.first, map.find(1));
+  EXPECT_TRUE(pair.second);
+}
+
+TEST(MapTest, InsertExistingPair) {
+  map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  map.insert({1, 91});
+  auto pair = map.insert({1, 5});
+  EXPECT_EQ(map[1], 91);
+  EXPECT_EQ(map.at(1), 91);
+  EXPECT_EQ(map.size(), 1);
+  EXPECT_EQ(pair.first, map.find(1));
+  EXPECT_FALSE(pair.second);
+}
+
+TEST(MapTest, InsertExisting) {
+  map<int, int> map;
+  ASSERT_TRUE(map.empty());
+  map.insert(1, 91);
+  auto pair = map.insert(1, 5);
+  EXPECT_EQ(map[1], 91);
+  EXPECT_EQ(map.at(1), 91);
+  EXPECT_EQ(map.size(), 1);
+  EXPECT_EQ(pair.first, map.find(1));
+  EXPECT_FALSE(pair.second);
+}
+
+TEST(MapTest, ReplaceAt) {
+  map<int, int> map;
+  map.insert(1, 91);
+  map.at(1) = 5;
+  EXPECT_EQ(map[1], 5);
+  EXPECT_EQ(map.at(1), 5);
+  EXPECT_EQ(map.size(), 1);
+}
+
+TEST(MapTest, ReplaceBrackets) {
+  map<int, int> map;
+  map.insert(1, 91);
+  map[1] = 5;
+  EXPECT_EQ(map[1], 5);
+  EXPECT_EQ(map.at(1), 5);
+  EXPECT_EQ(map.size(), 1);
+}
+
+TEST(MapTest, ReplaceConstAt) {
+  map<int, int> m;
+  m.insert(1, 91);
+  const map<int, int> cm = m;
+  EXPECT_EQ(cm.at(1), 91);
+  EXPECT_EQ(cm.size(), 1);
+}
+
 }  // namespace test
 }  // namespace s21
 

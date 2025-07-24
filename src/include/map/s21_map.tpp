@@ -3,7 +3,6 @@
 #define S21_MAP_TPP_
 
 #include <exception>
-#include <iostream>
 #include <limits>
 #include <memory>
 
@@ -24,7 +23,7 @@ map<Key, T>::map(std::initializer_list<value_type> const& items) {
 template <typename Key, typename T>
 map<Key, T>::map(const map& m) {
   for (auto it = m.begin(); it != m.end(); ++it) {
-    tree_.Add(it->first, it->second);
+    tree_.Add((*it).first, (*it).second);
   }
 }
 template <typename Key, typename T>
@@ -108,7 +107,7 @@ template <typename Key, typename T>
 std::pair<typename map<Key, T>::iterator, bool> map<Key, T>::insert(
     const value_type& value) {
   bool result = tree_.Add(value.first, value.second);
-  iterator it = tree_.Find(value.first);
+  iterator it = find(value.first);
   return std::make_pair(it, result);
 }
 
@@ -116,7 +115,7 @@ template <typename Key, typename T>
 std::pair<typename map<Key, T>::iterator, bool> map<Key, T>::insert(
     const Key& key, const T& obj) {
   bool result = tree_.Add(key, obj);
-  iterator it = tree_.Find(key);
+  iterator it = find(key);
   return std::make_pair(it, result);
 }
 
@@ -164,28 +163,30 @@ bool map<Key, T>::contains(const Key& key) const {
 template <typename Key, typename T>
 typename map<Key, T>::iterator map<Key, T>::find(const Key& key) {
   auto it = begin();
-  while (it != end() && (*it).first != key) {
-    std::cout << "garbage" << std::endl;
-    ++it;
-  }
+  while (it != end() && (*it).first != key) ++it;
   return it;
 }
 
 template <typename Key, typename T>
 typename map<Key, T>::const_iterator map<Key, T>::find(const Key& key) const {
   auto it = begin();
-  while (it != end() && (*it).first != key) {
-    std::cout << "garbage" << std::endl;
-    ++it;
-  }
+  while (it != end() && (*it).first != key) ++it;
   return it;
 }
 
 template <typename Key, typename T>
 map<Key, T>::MapIterator::MapIterator(const map<Key, T>& map, bool isSet) {
-  it_ = map.tree_.Begin();
   isSet_ = isSet;
-  if (it_ == map.tree_.End()) isSet_ = false;
+  if (isSet) {
+    try {
+      it_ = map.tree_.Begin();
+    } catch (std::exception& e) {
+      it_ = map.tree_.End();
+    }
+    if (it_ == map.tree_.End()) isSet_ = false;
+  } else {
+    it_ = map.tree_.End();
+  }
 }
 
 template <typename Key, typename T>
@@ -224,6 +225,7 @@ typename map<Key, T>::MapIterator& map<Key, T>::MapIterator::operator++() {
   if (isSet_) {
     try {
       ++it_;
+      *it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -237,6 +239,7 @@ typename map<Key, T>::MapIterator map<Key, T>::MapIterator::operator++(int) {
   if (isSet_) {
     try {
       ++it_;
+      *it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -249,6 +252,7 @@ typename map<Key, T>::MapIterator& map<Key, T>::MapIterator::operator--() {
   if (isSet_) {
     try {
       ++it_;
+      *it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -262,6 +266,7 @@ typename map<Key, T>::MapIterator map<Key, T>::MapIterator::operator--(int) {
   if (isSet_) {
     try {
       ++it_;
+      *it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -280,9 +285,17 @@ typename map<Key, T>::value_type map<Key, T>::MapIterator::operator*() const {
 template <typename Key, typename T>
 map<Key, T>::MapConstIterator::MapConstIterator(const map<Key, T>& map,
                                                 bool isSet) {
-  it_ = map.tree_.Begin();
   isSet_ = isSet;
-  if (it_ == map.tree_.End()) isSet_ = false;
+  if (isSet) {
+    try {
+      it_ = map.tree_.Begin();
+    } catch (std::exception& e) {
+      it_ = map.tree_.End();
+    }
+    if (it_ == map.tree_.End()) isSet_ = false;
+  } else {
+    it_ = map.tree_.End();
+  }
 }
 
 template <typename Key, typename T>
@@ -323,6 +336,7 @@ map<Key, T>::MapConstIterator& map<Key, T>::MapConstIterator::operator++() {
   if (isSet_) {
     try {
       ++it_;
+      *it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -336,6 +350,7 @@ map<Key, T>::MapConstIterator map<Key, T>::MapConstIterator::operator++(int) {
   if (isSet_) {
     try {
       ++it_;
+      *it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -348,6 +363,7 @@ map<Key, T>::MapConstIterator& map<Key, T>::MapConstIterator::operator--() {
   if (isSet_) {
     try {
       ++it_;
+      *it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
@@ -361,6 +377,7 @@ map<Key, T>::MapConstIterator map<Key, T>::MapConstIterator::operator--(int) {
   if (isSet_) {
     try {
       ++it_;
+      *it_;
     } catch (std::exception& e) {
       isSet_ = false;
     }
