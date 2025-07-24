@@ -17,8 +17,8 @@ class Btree {
   size_t size_;
 
  public:
-  Btree() : root_(nullptr), size_(0), visited_(0) {}
-  Btree(const Btree<K, T> &tree) : size_(tree.size_), visited_(0) {
+  Btree() : root_(nullptr), size_(0) {}
+  Btree(const Btree<K, T> &tree) : size_(tree.size_) {
     if (tree.root_)
       root_ = new Node(*(tree.root_));
     else
@@ -86,12 +86,6 @@ class Btree {
     }
     size_++;
     return true;
-  }
-
-  Iterator Find(const K &key) const {
-    auto it = Begin();
-    while (it != End() && it.Key() != key) ++it;
-    return it;
   }
 
   virtual bool Remove(const K &key) {
@@ -354,6 +348,12 @@ class Btree {
   }
   ReverseIterator Rend() const { return ReverseIterator(this, false); }
 
+  Iterator Find(const K &key) const {
+    auto it = Begin();
+    while (it != End() && it.Key() != key) ++it;
+    return it;
+  }
+
  protected:
   K GetLargestKey() const {
     if (!root_) throw std::logic_error("No root present");
@@ -375,7 +375,6 @@ class Btree {
   }
   Node *DoTreeNext(Node *node, const K &key) const {
     if (!node) return NULL;
-    ++visited_;
     if (node->Key() > key) {
       Node *candidate = DoTreeNext(node->Left(), key);
       if (candidate) return candidate;
