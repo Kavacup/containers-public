@@ -79,30 +79,49 @@ bool RBtree<K, T>::add(const K &key, const T &value) {
 }
 
 template <typename K, typename T>
-bool RBtree<K, T>::remove(const K &key) {
-  Node *temp = this->root_;
-  while (temp && key != temp->key()) {
-    temp = key < temp->key() ? temp->left() : temp->right();
+RBtree<K, T>::Node *RBtree<K, T>::remove_find_node(const K &key) {
+  Node *node = this->root_;
+  while (node && key != node->key()) {
+    node = key < node->key() ? node->left() : node->right();
   }
-  if (!temp) return false;
+  return node;
+}
 
+template <typename K, typename T>
+RBtree<K, T>::Node *RBtree<K, T>::remove_pick_deleted(Node *target) {
   Node *deleted = nullptr;
-  if (!temp->left() || !temp->right()) {
-    deleted = temp;
+  if (!target->left() || !target->right()) {
+    deleted = target;
   } else {
-    deleted = get_successor(temp);  // with use of parent, really fast
+    deleted = get_successor(target);  // with use of parent, really fast
   }
+  return deleted;
+}
 
-  Node *deleted_son = deleted->left() ? deleted->left() : deleted->right();
+template <typename K, typename T>
+void RBtree<K, T>::remove_delete_node(Node *deleted) {
+  deleted->set_left(nullptr);
+  deleted->set_right(nullptr);
+  delete deleted;
+  this->size_--;
+}
+
+template <typename K, typename T>
+RBtree<K, T>::Node *RBtree<K, T>::remove_pick_fixup(Node *deleted_son,
+                                                    Node *deleted) {
   Node *fixup_node = deleted_son;
-
   if (!deleted_son) {
     fixup_node = new Node();
     fixup_node->set_parent(deleted->parent());
   } else {
     deleted_son->set_parent(deleted->parent());
   }
+  return fixup_node;
+}
 
+template <typename K, typename T>
+void RBtree<K, T>::remove_reformat_ptrs(Node *deleted, Node *deleted_son,
+                                        Node *fixup_node, Node *target) {
   if (!deleted->parent()) {
     this->root_ = deleted_son ? deleted_son : fixup_node;
   } else if (deleted->parent()->left() == deleted) {
@@ -110,16 +129,14 @@ bool RBtree<K, T>::remove(const K &key) {
   } else {
     deleted->parent()->set_right(deleted_son ? deleted_son : fixup_node);
   }
-
-  if (deleted != temp) {
-    temp->set_key(deleted->key());
-    temp->set_value(deleted->value());
+  if (deleted != target) {
+    target->set_key(deleted->key());
+    target->set_value(deleted->value());
   }
+}
 
-  if (deleted->color() == Node::color_t::black) {
-    RB_remove_fixup(fixup_node);
-  }
-
+template <typename K, typename T>
+void RBtree<K, T>::remove_delete_fixup(Node *deleted_son, Node *fixup_node) {
   if (!deleted_son) {
     if (fixup_node->parent()) {
       if (fixup_node->parent()->left() == fixup_node)
@@ -130,12 +147,23 @@ bool RBtree<K, T>::remove(const K &key) {
     if (fixup_node == this->root_) this->root_ = nullptr;
     delete fixup_node;
   }
+}
 
-  deleted->set_left(nullptr);
-  deleted->set_right(nullptr);
-  delete deleted;
-  this->size_--;
-  return true;
+template <typename K, typename T>
+bool RBtree<K, T>::remove(const K &key) {
+  Node *target = remove_find_node(key);
+  if (target) {
+    Node *deleted = remove_pick_deleted(target);
+    Node *deleted_son = deleted->left() ? deleted->left() : deleted->right();
+    Node *fixup_node = remove_pick_fixup(deleted_son, deleted);
+    remove_reformat_ptrs(deleted, deleted_son, fixup_node, target);
+    if (deleted->color() == Node::color_t::black) {
+      RB_remove_fixup(fixup_node);
+    }
+    remove_delete_fixup(deleted_son, fixup_node);
+    remove_delete_node(deleted);
+  }
+  return target != nullptr;
 }
 
 template <typename K, typename T>

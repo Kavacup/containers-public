@@ -25,6 +25,14 @@ class RBtree : public Btree<K, T> {
   bool add_find_prev_node(Node **prev, const K &key);
   Node *add_create_new_node(Node *prev, const K &key, const T &value);
   void RB_insert_fixup(Node *node);
+
+  Node *remove_find_node(const K &key);
+  Node *remove_pick_deleted(Node *target);
+  Node *remove_pick_fixup(Node *deleted_son, Node *deleted);
+  void remove_reformat_ptrs(Node *deleted, Node *deleted_son, Node *fixup_node,
+                            Node *target);
+  void remove_delete_fixup(Node *deleted_son, Node *fixup_node);
+  void remove_delete_node(Node *deleted);
   void RB_remove_fixup(Node *node);
 
   void left_rotation(Node *node);
