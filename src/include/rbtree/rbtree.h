@@ -52,7 +52,7 @@ class RBtree : public Btree<K, T> {
     } else {
       prev->set_right(new_node);
     }
-    new_node->set_color(Node::color::red);
+    new_node->set_color(Node::color_t::red);
     RB_insert_fixup(new_node);
     this->size_++;
     return true;
@@ -107,7 +107,7 @@ class RBtree : public Btree<K, T> {
       temp->set_value(deleted->value());
     }
 
-    if (deleted->color() == Node::color::black) {
+    if (deleted->color() == Node::color_t::black) {
       RB_remove_fixup(fixup_node);
     }
 
@@ -143,7 +143,7 @@ class RBtree : public Btree<K, T> {
  private:
   void RB_insert_fixup(Node *node) {
     while (node && node->parent() &&
-           node->parent()->color() == Node::color::red) {
+           node->parent()->color() == Node::color_t::red) {
       Node *parent = node->parent();
       Node *grand_parent = parent->parent();
 
@@ -151,10 +151,10 @@ class RBtree : public Btree<K, T> {
 
       if (parent == grand_parent->left()) {
         Node *uncle = grand_parent->right();
-        if (uncle && uncle->color() == Node::color::red) {
-          parent->set_color(Node::color::black);
-          uncle->set_color(Node::color::black);
-          grand_parent->set_color(Node::color::red);
+        if (uncle && uncle->color() == Node::color_t::red) {
+          parent->set_color(Node::color_t::black);
+          uncle->set_color(Node::color_t::black);
+          grand_parent->set_color(Node::color_t::red);
           node = grand_parent;
         } else {
           if (node == parent->right()) {
@@ -163,18 +163,18 @@ class RBtree : public Btree<K, T> {
             parent = node->parent();
             grand_parent = parent ? parent->parent() : nullptr;
           }
-          parent->set_color(Node::color::black);
+          parent->set_color(Node::color_t::black);
           if (grand_parent) {
-            grand_parent->set_color(Node::color::red);
+            grand_parent->set_color(Node::color_t::red);
             right_rotation(grand_parent);
           }
         }
       } else {
         Node *uncle = grand_parent->left();
-        if (uncle && uncle->color() == Node::color::red) {
-          parent->set_color(Node::color::black);
-          uncle->set_color(Node::color::black);
-          grand_parent->set_color(Node::color::red);
+        if (uncle && uncle->color() == Node::color_t::red) {
+          parent->set_color(Node::color_t::black);
+          uncle->set_color(Node::color_t::black);
+          grand_parent->set_color(Node::color_t::red);
           node = grand_parent;
         } else {
           if (node == parent->left()) {
@@ -183,79 +183,81 @@ class RBtree : public Btree<K, T> {
             parent = node->parent();
             grand_parent = parent ? parent->parent() : nullptr;
           }
-          parent->set_color(Node::color::black);
+          parent->set_color(Node::color_t::black);
           if (grand_parent) {
-            grand_parent->set_color(Node::color::red);
+            grand_parent->set_color(Node::color_t::red);
             left_rotation(grand_parent);
           }
         }
       }
     }
-    this->root_->set_color(Node::color::black);
+    this->root_->set_color(Node::color_t::black);
   }
 
   void RB_remove_fixup(Node *node) {
-    while (node != this->root_ && node->color() == Node::color::black) {
+    while (node != this->root_ && node->color() == Node::color_t::black) {
       if (node == node->parent()->left()) {
         Node *sibling = node->parent()->right();
-        if (sibling && sibling->color() == Node::color::red) {
-          sibling->set_color(Node::color::black);
-          node->parent()->set_color(Node::color::red);
+        if (sibling && sibling->color() == Node::color_t::red) {
+          sibling->set_color(Node::color_t::black);
+          node->parent()->set_color(Node::color_t::red);
           left_rotation(node->parent());
           sibling = node->parent()->right();
         }
         if ((!sibling->left() ||
-             sibling->left()->color() == Node::color::black) &&
+             sibling->left()->color() == Node::color_t::black) &&
             (!sibling->right() ||
-             sibling->right()->color() == Node::color::black)) {
-          sibling->set_color(Node::color::red);
+             sibling->right()->color() == Node::color_t::black)) {
+          sibling->set_color(Node::color_t::red);
           node = node->parent();
         } else {
           if (!sibling->right() ||
-              sibling->right()->color() == Node::color::black) {
-            if (sibling->left()) sibling->left()->set_color(Node::color::black);
-            sibling->set_color(Node::color::red);
+              sibling->right()->color() == Node::color_t::black) {
+            if (sibling->left())
+              sibling->left()->set_color(Node::color_t::black);
+            sibling->set_color(Node::color_t::red);
             right_rotation(sibling);
             sibling = node->parent()->right();
           }
           sibling->set_color(node->parent()->color());
-          node->parent()->set_color(Node::color::black);
-          if (sibling->right()) sibling->right()->set_color(Node::color::black);
+          node->parent()->set_color(Node::color_t::black);
+          if (sibling->right())
+            sibling->right()->set_color(Node::color_t::black);
           left_rotation(node->parent());
           node = this->root_;
         }
       } else {
         Node *sibling = node->parent()->left();
-        if (sibling && sibling->color() == Node::color::red) {
-          sibling->set_color(Node::color::black);
-          node->parent()->set_color(Node::color::red);
+        if (sibling && sibling->color() == Node::color_t::red) {
+          sibling->set_color(Node::color_t::black);
+          node->parent()->set_color(Node::color_t::red);
           right_rotation(node->parent());
           sibling = node->parent()->left();
         }
         if ((!sibling->left() ||
-             sibling->left()->color() == Node::color::black) &&
+             sibling->left()->color() == Node::color_t::black) &&
             (!sibling->right() ||
-             sibling->right()->color() == Node::color::black)) {
-          sibling->set_color(Node::color::red);
+             sibling->right()->color() == Node::color_t::black)) {
+          sibling->set_color(Node::color_t::red);
           node = node->parent();
         } else {
           if (!sibling->left() ||
-              sibling->left()->color() == Node::color::black) {
+              sibling->left()->color() == Node::color_t::black) {
             if (sibling->right())
-              sibling->right()->set_color(Node::color::black);
-            sibling->set_color(Node::color::red);
+              sibling->right()->set_color(Node::color_t::black);
+            sibling->set_color(Node::color_t::red);
             left_rotation(sibling);
             sibling = node->parent()->left();
           }
           sibling->set_color(node->parent()->color());
-          node->parent()->set_color(Node::color::black);
-          if (sibling->left()) sibling->left()->set_color(Node::color::black);
+          node->parent()->set_color(Node::color_t::black);
+          if (sibling->left()) sibling->left()->set_color(Node::color_t::black);
           right_rotation(node->parent());
           node = this->root_;
         }
       }
     }
-    node->set_color(Node::color::black);
+    node->set_color(Node::color_t::black);
   }
 
   void left_rotation(Node *node) {
