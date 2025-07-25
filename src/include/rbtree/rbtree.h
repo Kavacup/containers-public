@@ -22,6 +22,8 @@ class RBtree : public Btree<K, T> {
   RBtree<K, T> &operator=(RBtree<K, T> &&tree);
 
  private:
+  bool add_find_prev_node(Node **prev, const K &key);
+  Node *add_create_new_node(Node *prev, const K &key, const T &value);
   void RB_insert_fixup(Node *node);
   void RB_remove_fixup(Node *node);
 

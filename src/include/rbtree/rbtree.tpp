@@ -32,18 +32,27 @@ RBtree<K, T>::RBtree(RBtree<K, T> &&tree) {
 }
 
 template <typename K, typename T>
-bool RBtree<K, T>::add(const K &key, const T &value) {
-  Node *prev = nullptr;
+bool RBtree<K, T>::add_find_prev_node(Node **prev, const K &key) {
+  Node *prev_tmp = nullptr;
   Node *node = this->root_;
-  while (node) {
-    prev = node;
-    if (key == node->key()) return false;
-    if (key < node->key()) {
+  bool free_key = true;
+  while (node && free_key) {
+    prev_tmp = node;
+    if (key == node->key())
+      free_key = false;
+    else if (key < node->key()) {
       node = node->left();
     } else {
       node = node->right();
     }
   }
+  *prev = prev_tmp;
+  return free_key;
+}
+
+template <typename K, typename T>
+RBtree<K, T>::Node *RBtree<K, T>::add_create_new_node(Node *prev, const K &key,
+                                                      const T &value) {
   Node *new_node = new Node(key, value);
   new_node->set_parent(prev);
   if (!prev) {
@@ -54,9 +63,19 @@ bool RBtree<K, T>::add(const K &key, const T &value) {
     prev->set_right(new_node);
   }
   new_node->set_color(Node::color_t::red);
-  RB_insert_fixup(new_node);
-  this->size_++;
-  return true;
+  return new_node;
+}
+
+template <typename K, typename T>
+bool RBtree<K, T>::add(const K &key, const T &value) {
+  Node *prev;
+  bool free_key = add_find_prev_node(&prev, key);
+  if (free_key) {
+    Node *new_node = add_create_new_node(prev, key, value);
+    RB_insert_fixup(new_node);
+    this->size_++;
+  }
+  return free_key;
 }
 
 template <typename K, typename T>
@@ -71,8 +90,6 @@ bool RBtree<K, T>::remove(const K &key) {
   if (!temp->left() || !temp->right()) {
     deleted = temp;
   } else {
-    // deleted = this->do_tree_next(this->root_, temp->key()); // not
-    // efficient, but iterative
     deleted = get_successor(temp);  // with use of parent, really fast
   }
 
@@ -308,11 +325,15 @@ RBtree<K, T>::Node *RBtree<K, T>::left_most(Node *node) {
 
 template <typename K, typename T>
 RBtree<K, T>::Node *RBtree<K, T>::get_successor(Node *node) {
-  if (node->right()) return left_most(node->right());
-  Node *p = node->parent();
-  while (p && node == p->right()) {
-    node = p;
-    p = p->parent();
+  Node *p;
+  if (node->right()) {
+    p = left_most(node->right());
+  } else {  // not happening in remove; legacy
+    p = node->parent();
+    while (p && node == p->right()) {
+      node = p;
+      p = p->parent();
+    }
   }
   return p;
 }

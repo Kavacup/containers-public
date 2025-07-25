@@ -105,19 +105,6 @@ class Btree {
   K get_prev_key(const K &key) const;
   Node *do_tree_prev(Node *node, const K &key) const;
 
-  void traverse_all_LRT(
-      std::function<void(const Node *, size_t)> callback) const;
-  void traverse_node_LRT(
-      const Node *node, size_t level,
-      std::function<void(const Node *, size_t)> callback) const;
-  void traverse_all(std::function<void(const Node *, size_t)> callback) const;
-  void traverse_node(const Node *node, size_t level,
-                     std::function<void(const Node *, size_t)> callback) const;
-
-  Node *merge(Node *t1, Node *t2);
-  Node *insert_copy(Node *dest, Node *src);
-  Node *root_insert(Node *dest, Node *newNode);
-
  protected:
   class Node {
    public:
