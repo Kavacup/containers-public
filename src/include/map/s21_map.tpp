@@ -262,7 +262,7 @@ template <typename Key, typename T>
 typename map<Key, T>::MapIterator& map<Key, T>::MapIterator::operator--() {
   if (isSet_) {
     try {
-      ++it_;
+      --it_;
       *it_;
     } catch (std::exception& e) {
       isSet_ = false;
@@ -276,7 +276,7 @@ typename map<Key, T>::MapIterator map<Key, T>::MapIterator::operator--(int) {
   auto it = *this;
   if (isSet_) {
     try {
-      ++it_;
+      --it_;
       *it_;
     } catch (std::exception& e) {
       isSet_ = false;
@@ -373,7 +373,7 @@ template <typename Key, typename T>
 map<Key, T>::MapConstIterator& map<Key, T>::MapConstIterator::operator--() {
   if (isSet_) {
     try {
-      ++it_;
+      --it_;
       *it_;
     } catch (std::exception& e) {
       isSet_ = false;
@@ -387,7 +387,7 @@ map<Key, T>::MapConstIterator map<Key, T>::MapConstIterator::operator--(int) {
   auto it = *this;
   if (isSet_) {
     try {
-      ++it_;
+      --it_;
       *it_;
     } catch (std::exception& e) {
       isSet_ = false;

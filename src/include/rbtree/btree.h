@@ -34,7 +34,7 @@ class Btree {
 
   size_t Size() const { return size_; }
 
-  virtual bool Empty() const { return root_ == nullptr; }
+  bool Empty() const { return root_ == nullptr; }
 
   void Clear() {
     delete root_;
@@ -146,13 +146,24 @@ class Btree {
   }
 
   Btree<K, T> &operator=(const Btree<K, T> &tree) {
-    if (this == &tree) return *this;
-    delete root_;
-    if (tree.root_)
-      root_ = new Node(*tree.root_);
-    else
+    if (this != &tree) {
+      delete root_;
+      if (tree.root_)
+        root_ = new Node(*tree.root_);
+      else
+        root_ = tree.root_;
+      size_ = tree.size_;
+    }
+    return *this;
+  }
+
+  Btree<K, T> &operator=(Btree<K, T> &&tree) {
+    if (this != &tree) {
       root_ = tree.root_;
-    size_ = tree.size_;
+      size_ = tree.size_;
+      tree.root_ = nullptr;
+      tree.size_ = 0;
+    }
     return *this;
   }
 

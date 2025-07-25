@@ -2090,7 +2090,7 @@ TEST(MapTest, MergeEqual) {
   EXPECT_EQ(map2.at(1), 5);
 }
 
-TEST(MapTest, IteratorAssign) {
+TEST(MapTest, IteratorCopy) {
   map<int, int> m;
   m[1] = 1;
   m[2] = 2;
@@ -2115,7 +2115,7 @@ TEST(MapTest, IteratorAssign) {
   ASSERT_EQ((*it2).second, 3);
 }
 
-TEST(MapTest, IteratorAssignEnd) {
+TEST(MapTest, IteratorCopyEnd) {
   map<int, int> m;
   m[1] = 1;
   m[2] = 2;
@@ -2141,10 +2141,465 @@ TEST(MapTest, IteratorDiffMaps) {
   EXPECT_TRUE(m.end() != m2.end());
 }
 
+TEST(MapTest, IteratorConstVSNonconst) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.begin();
+  auto cit = m.cbegin();
+  EXPECT_TRUE(*it == *cit);
+  ++it;
+  ++cit;
+  EXPECT_TRUE(*it == *cit);
+  ++it;
+  ++cit;
+  EXPECT_TRUE(*it == *cit);
+  ++it;
+  ++cit;
+  EXPECT_TRUE(it == m.end());
+  EXPECT_TRUE(cit == m.cend());
+}
+
+TEST(MapTest, IteratorAssign) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.begin();
+  auto it2 = m.end();
+  it2 = it++;
+  EXPECT_FALSE(it == it2);
+  --it;
+  EXPECT_TRUE(it == it2);
+}
+
+TEST(MapTest, IteratorAssignEnd) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.end();
+  auto it2 = m.begin();
+  it2 = it;
+  EXPECT_TRUE(it == it2);
+}
+
+TEST(MapTest, IteratorIncDec) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.begin();
+  ++it;
+  --it;
+  EXPECT_TRUE(it == m.begin());
+}
+
+TEST(MapTest, IteratorDec) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.begin();
+  ASSERT_EQ((*it).first, 1);
+  ++it;
+  ASSERT_EQ((*it).first, 2);
+  ++it;
+  ASSERT_EQ((*it).first, 3);
+  --it;
+  EXPECT_EQ((*it).first, 2);
+  --it;
+  EXPECT_EQ((*it).first, 1);
+  EXPECT_TRUE(it == m.begin());
+}
+
+TEST(MapTest, IteratorPostDec) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.begin();
+  ASSERT_EQ((*it).first, 1);
+  ++it;
+  ASSERT_EQ((*it).first, 2);
+  ++it;
+  ASSERT_EQ((*it).first, 3);
+  auto it2 = it--;
+  EXPECT_EQ((*it).first, 2);
+  EXPECT_EQ((*it2).first, 3);
+  it2 = it--;
+  EXPECT_EQ((*it).first, 1);
+  EXPECT_EQ((*it2).first, 2);
+  EXPECT_TRUE(it == m.begin());
+}
+
+TEST(MapTest, IteratorInf) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.begin();
+  for (size_t i = 0; i < 10; i++) ++it;
+  EXPECT_TRUE(it == m.end());
+  it = m.begin();
+  for (size_t i = 0; i < 10; i++) --it;
+  EXPECT_TRUE(it == m.begin());
+  it = m.begin();
+  for (size_t i = 0; i < 10; i++) it++;
+  EXPECT_TRUE(it == m.end());
+  it = m.begin();
+  for (size_t i = 0; i < 10; i++) it--;
+  EXPECT_TRUE(it == m.begin());
+}
+
+TEST(MapTest, IteratorCopyConst) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.cbegin();
+  auto it2 = it;
+  ASSERT_EQ((*it).first, 1);
+  ASSERT_EQ((*it).second, 1);
+  ASSERT_EQ((*it2).first, 1);
+  ASSERT_EQ((*it2).second, 1);
+  ++it;
+  ASSERT_EQ((*it).first, 2);
+  ASSERT_EQ((*it).second, 2);
+  ++it;
+  ASSERT_EQ((*it).first, 3);
+  ASSERT_EQ((*it).second, 3);
+  ++it2;
+  ASSERT_EQ((*it2).first, 2);
+  ASSERT_EQ((*it2).second, 2);
+  ++it2;
+  ASSERT_EQ((*it2).first, 3);
+  ASSERT_EQ((*it2).second, 3);
+}
+
+TEST(MapTest, IteratorCopyEndConst) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.cend();
+  auto it2 = it;
+  EXPECT_TRUE(it == it2);
+  EXPECT_TRUE(it2 == m.cend());
+}
+
+TEST(MapTest, IteratorDiffMapsConst) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  map<int, int> m2;
+  m2[1] = 1;
+  m2[2] = 2;
+  m2[3] = 3;
+  EXPECT_FALSE(m.cbegin() == m2.cbegin());
+  EXPECT_FALSE(m.cend() == m2.cend());
+  EXPECT_TRUE(m.cbegin() != m2.cbegin());
+  EXPECT_TRUE(m.cend() != m2.cend());
+}
+
+TEST(MapTest, IteratorAssignConst) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.cbegin();
+  auto it2 = m.cend();
+  it2 = it++;
+  EXPECT_FALSE(it == it2);
+  --it;
+  EXPECT_TRUE(it == it2);
+}
+
+TEST(MapTest, IteratorAssignEndConst) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.cend();
+  auto it2 = m.cbegin();
+  it2 = it;
+  EXPECT_TRUE(it == it2);
+}
+
+TEST(MapTest, IteratorIncDecConst) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.cbegin();
+  ++it;
+  --it;
+  EXPECT_TRUE(it == m.cbegin());
+}
+
+TEST(MapTest, IteratorDecConst) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.cbegin();
+  ASSERT_EQ((*it).first, 1);
+  ++it;
+  ASSERT_EQ((*it).first, 2);
+  ++it;
+  ASSERT_EQ((*it).first, 3);
+  --it;
+  EXPECT_EQ((*it).first, 2);
+  --it;
+  EXPECT_EQ((*it).first, 1);
+  EXPECT_TRUE(it == m.cbegin());
+}
+
+TEST(MapTest, IteratorPostDecConst) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.cbegin();
+  ASSERT_EQ((*it).first, 1);
+  ++it;
+  ASSERT_EQ((*it).first, 2);
+  ++it;
+  ASSERT_EQ((*it).first, 3);
+  auto it2 = it--;
+  EXPECT_EQ((*it).first, 2);
+  EXPECT_EQ((*it2).first, 3);
+  it2 = it--;
+  EXPECT_EQ((*it).first, 1);
+  EXPECT_EQ((*it2).first, 2);
+  EXPECT_TRUE(it == m.cbegin());
+}
+
+TEST(MapTest, IteratorInfConst) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  auto it = m.cbegin();
+  for (size_t i = 0; i < 10; i++) ++it;
+  EXPECT_TRUE(it == m.cend());
+  it = m.cbegin();
+  for (size_t i = 0; i < 10; i++) --it;
+  EXPECT_TRUE(it == m.cbegin());
+  it = m.cbegin();
+  for (size_t i = 0; i < 10; i++) it++;
+  EXPECT_TRUE(it == m.cend());
+  it = m.cbegin();
+  for (size_t i = 0; i < 10; i++) it--;
+  EXPECT_TRUE(it == m.cbegin());
+}
+
+TEST(MapTest, AssignMap) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  map<int, int> m2;
+  m2 = m;
+  EXPECT_EQ(m2[1], m[1]);
+  EXPECT_EQ(m2[2], m[2]);
+  EXPECT_EQ(m2[3], m[3]);
+}
+
+TEST(MapTest, CopyMap) {
+  map<int, int> m;
+  m[1] = 1;
+  m[2] = 2;
+  m[3] = 3;
+  map<int, int> m2 = m;
+  EXPECT_EQ(m2[1], m[1]);
+  EXPECT_EQ(m2[2], m[2]);
+  EXPECT_EQ(m2[3], m[3]);
+}
+
+TEST(MapTest, ListInitMap) {
+  map<int, int> m = {{1, 1}, {2, 2}, {3, 3}};
+  EXPECT_EQ(m[1], 1);
+  EXPECT_EQ(m[2], 2);
+  EXPECT_EQ(m[3], 3);
+}
+
+TEST(MapTest, MoveMap) {
+  map<int, int> m = {{1, 1}, {2, 2}, {3, 3}};
+  map<int, int> m2 = std::move(m);
+  EXPECT_FALSE(m2.empty());
+  EXPECT_EQ(m2.size(), 3);
+  EXPECT_EQ(m2[1], 1);
+  EXPECT_EQ(m2[2], 2);
+  EXPECT_EQ(m2[3], 3);
+  EXPECT_TRUE(m.empty());
+  EXPECT_EQ(m.size(), 0);
+}
+
+TEST(MapTest, MoveAssingMap) {
+  map<int, int> m = {{1, 1}, {2, 2}, {3, 3}};
+  map<int, int> m2;
+  m2 = std::move(m);
+  EXPECT_FALSE(m2.empty());
+  EXPECT_EQ(m2.size(), 3);
+  EXPECT_EQ(m2[1], 1);
+  EXPECT_EQ(m2[2], 2);
+  EXPECT_EQ(m2[3], 3);
+  EXPECT_TRUE(m.empty());
+  EXPECT_EQ(m.size(), 0);
+}
+
+void map_random_test_insert(s21::map<int, int> &s21_map,
+                            std::map<int, int> &std_map,
+                            std::vector<std::pair<int, int>> &inserted, int key,
+                            int value) {
+  auto [it1, inserted1] = s21_map.insert({key, value});
+  auto [it2, inserted2] = std_map.insert({key, value});
+  EXPECT_EQ(inserted1, inserted2);
+  if (inserted1) inserted.emplace_back(key, value);
+}
+
+void map_random_test_insert_or_assign(
+    s21::map<int, int> &s21_map, std::map<int, int> &std_map,
+    std::vector<std::pair<int, int>> &inserted, int key, int value) {
+  auto [it1, inserted1] = s21_map.insert_or_assign(key, value);
+  auto [it2, inserted2] = std_map.insert_or_assign(key, value);
+  EXPECT_EQ((*it1).second, (*it2).second);
+  auto it = std::find_if(inserted.begin(), inserted.end(),
+                         [&](auto &p) { return p.first == key; });
+  if (it != inserted.end()) {
+    it->second = value;
+  } else {
+    inserted.emplace_back(key, value);
+  }
+}
+
+void map_random_test_op_brackets(s21::map<int, int> &s21_map,
+                                 std::map<int, int> &std_map,
+                                 std::vector<std::pair<int, int>> &inserted,
+                                 int key, int value) {
+  int &ref1 = s21_map[key];
+  int &ref2 = std_map[key];
+  EXPECT_EQ(ref1, ref2);
+  ref1 = value;
+  ref2 = value;
+  auto it = std::find_if(inserted.begin(), inserted.end(),
+                         [&](auto &p) { return p.first == key; });
+  if (it != inserted.end()) {
+    it->second = value;
+  } else {
+    inserted.emplace_back(key, value);
+  }
+}
+
+void map_random_test_at(s21::map<int, int> &s21_map,
+                        std::map<int, int> &std_map, int key) {
+  if (std_map.count(key)) {
+    EXPECT_NO_THROW({
+      int v1 = s21_map.at(key);
+      int v2 = std_map.at(key);
+      EXPECT_EQ(v1, v2);
+    });
+  } else {
+    EXPECT_THROW(s21_map.at(key), std::out_of_range);
+  }
+}
+
+void map_random_test_size(s21::map<int, int> &s21_map,
+                          std::map<int, int> &std_map) {
+  EXPECT_EQ(s21_map.size(), std_map.size());
+  EXPECT_EQ(s21_map.empty(), std_map.empty());
+}
+
+void map_random_test_iterator(s21::map<int, int> &s21_map,
+                              std::map<int, int> &std_map) {
+  auto it1 = s21_map.begin();
+  auto it2 = std_map.begin();
+  while (it1 != s21_map.end() && it2 != std_map.end()) {
+    EXPECT_EQ((*it1).first, (*it2).first);
+    EXPECT_EQ((*it1).second, (*it2).second);
+    ++it1;
+    ++it2;
+  }
+  EXPECT_EQ(it1 == s21_map.end(), it2 == std_map.end());
+}
+
+void map_random_test_erase(s21::map<int, int> &s21_map,
+                           std::map<int, int> &std_map,
+                           std::vector<std::pair<int, int>> &inserted,
+                           int key) {
+  auto it1 = s21_map.find(key);
+  auto it2 = std_map.find(key);
+  if (it1 != s21_map.end() && it2 != std_map.end()) {
+    inserted.erase(std::remove(inserted.begin(), inserted.end(),
+                               std::make_pair(key, (*it1).second)),
+                   inserted.end());
+    s21_map.erase(it1);
+    std_map.erase(it2);
+  }
+}
+
+void map_random_test_final_checks(s21::map<int, int> &s21_map,
+                                  std::map<int, int> &std_map) {
+  for (const auto &[key, val] : std_map) {
+    EXPECT_TRUE(s21_map.contains(key));
+    EXPECT_EQ(s21_map.at(key), val);
+  }
+  EXPECT_EQ(s21_map.size(), std_map.size());
+  auto it1 = s21_map.begin();
+  auto it2 = std_map.begin();
+  while (it1 != s21_map.end() && it2 != std_map.end()) {
+    EXPECT_EQ((*it1).first, (*it2).first);
+    EXPECT_EQ((*it1).second, (*it2).second);
+    ++it1;
+    ++it2;
+  }
+  EXPECT_EQ(it1 == s21_map.end(), it2 == std_map.end());
+}
+
+TEST(MapTest, RandomizedStressTest) {
+  constexpr int kNumOperations = 100;
+  constexpr int kKeyRange = 100;
+  s21::map<int, int> s21_map;
+  std::map<int, int> std_map;
+  std::vector<std::pair<int, int>> inserted;
+  std::mt19937 rng(42);
+  std::uniform_int_distribution<int> key_dist(0, kKeyRange);
+  std::uniform_int_distribution<int> value_dist(-1000, 1000);
+  std::uniform_int_distribution<int> op_dist(0, 6);
+  for (int i = 0; i < kNumOperations; ++i) {
+    int key = key_dist(rng);
+    int value = value_dist(rng);
+    int op = op_dist(rng);
+    switch (op) {
+      case 0:
+        map_random_test_insert(s21_map, std_map, inserted, key, value);
+        break;
+      case 1:
+        map_random_test_insert_or_assign(s21_map, std_map, inserted, key,
+                                         value);
+        break;
+      case 2:
+        map_random_test_op_brackets(s21_map, std_map, inserted, key, value);
+        break;
+      case 3:
+        map_random_test_at(s21_map, std_map, key);
+        break;
+      case 4:
+        map_random_test_size(s21_map, std_map);
+        break;
+      case 5:
+        map_random_test_iterator(s21_map, std_map);
+        break;
+      case 6:
+        map_random_test_erase(s21_map, std_map, inserted, key);
+        break;
+    }
+    map_random_test_final_checks(s21_map, std_map);
+  }
+}
+
 }  // namespace test
 }  // namespace s21
-
-int main(int argc, char **argv) {
-  ::testing::InitGoogleTest(&argc, argv);
-  return RUN_ALL_TESTS();
-}

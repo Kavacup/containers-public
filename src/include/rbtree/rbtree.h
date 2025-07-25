@@ -58,6 +58,16 @@ class RBtree : public Btree<K, T> {
     return true;
   }
 
+  RBtree<K, T> &operator=(RBtree<K, T> &&tree) {
+    if (this != &tree) {
+      this->root_ = tree.root_;
+      this->size_ = tree.size_;
+      tree.root_ = nullptr;
+      tree.size_ = 0;
+    }
+    return *this;
+  }
+
   bool Remove(const K &key) override {
     Node *temp = this->root_;
     while (temp && key != temp->Key()) {
