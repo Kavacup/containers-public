@@ -16,14 +16,14 @@ map<Key, T>::map() {}
 template <typename Key, typename T>
 map<Key, T>::map(std::initializer_list<value_type> const& items) {
   for (auto it = items.begin(); it != items.end(); ++it) {
-    tree_.Add(it->first, it->second);
+    tree_.add(it->first, it->second);
   }
 }
 
 template <typename Key, typename T>
 map<Key, T>::map(const map& m) {
   for (auto it = m.begin(); it != m.end(); ++it) {
-    tree_.Add((*it).first, (*it).second);
+    tree_.add((*it).first, (*it).second);
   }
 }
 
@@ -49,19 +49,19 @@ map<Key, T>& map<Key, T>::operator=(map&& m) {
 
 template <typename Key, typename T>
 typename map<Key, T>::mapped_type& map<Key, T>::at(const Key& key) {
-  return tree_.Get(key);
+  return tree_.get(key);
 }
 
 template <typename Key, typename T>
 const typename map<Key, T>::mapped_type& map<Key, T>::at(const Key& key) const {
   // use const_cast?
-  return tree_.Get(key);
+  return tree_.get(key);
 }
 
 template <typename Key, typename T>
 typename map<Key, T>::mapped_type& map<Key, T>::operator[](const Key& key) {
-  if (!tree_.Contains(key)) tree_.Add(key, mapped_type{});
-  return tree_.Get(key);
+  if (!tree_.contains(key)) tree_.add(key, mapped_type{});
+  return tree_.get(key);
 }
 
 template <typename Key, typename T>
@@ -96,28 +96,28 @@ typename map<Key, T>::const_iterator map<Key, T>::cend() const noexcept {
 
 template <typename Key, typename T>
 bool map<Key, T>::empty() const noexcept {
-  return tree_.Empty();
+  return tree_.empty();
 }
 
 template <typename Key, typename T>
 typename map<Key, T>::size_type map<Key, T>::size() const noexcept {
-  return tree_.Size();
+  return tree_.size();
 }
 
 template <typename Key, typename T>
 typename map<Key, T>::size_type map<Key, T>::max_size() const noexcept {
-  return tree_.MaxSize();
+  return tree_.max_size();
 }
 
 template <typename Key, typename T>
 void map<Key, T>::clear() noexcept {
-  tree_.Clear();
+  tree_.clear();
 }
 
 template <typename Key, typename T>
 std::pair<typename map<Key, T>::iterator, bool> map<Key, T>::insert(
     const value_type& value) {
-  bool result = tree_.Add(value.first, value.second);
+  bool result = tree_.add(value.first, value.second);
   iterator it = find(value.first);
   return std::make_pair(it, result);
 }
@@ -125,7 +125,7 @@ std::pair<typename map<Key, T>::iterator, bool> map<Key, T>::insert(
 template <typename Key, typename T>
 std::pair<typename map<Key, T>::iterator, bool> map<Key, T>::insert(
     const Key& key, const T& obj) {
-  bool result = tree_.Add(key, obj);
+  bool result = tree_.add(key, obj);
   iterator it = find(key);
   return std::make_pair(it, result);
 }
@@ -133,11 +133,11 @@ std::pair<typename map<Key, T>::iterator, bool> map<Key, T>::insert(
 template <typename Key, typename T>
 std::pair<typename map<Key, T>::iterator, bool> map<Key, T>::insert_or_assign(
     const Key& key, const T& obj) {
-  bool result = !tree_.Contains(key);
+  bool result = !tree_.contains(key);
   if (result) {
-    tree_.Add(key, obj);
+    tree_.add(key, obj);
   } else {
-    tree_.Get(key) = obj;
+    tree_.get(key) = obj;
   }
   iterator it = find(key);
   return std::make_pair(it, result);
@@ -145,12 +145,12 @@ std::pair<typename map<Key, T>::iterator, bool> map<Key, T>::insert_or_assign(
 
 template <typename Key, typename T>
 void map<Key, T>::erase(iterator pos) {
-  tree_.Remove((*pos).first);
+  tree_.remove((*pos).first);
 }
 
 template <typename Key, typename T>
 void map<Key, T>::erase(const_iterator pos) {
-  tree_.Remove((*pos).first);
+  tree_.remove((*pos).first);
 }
 
 template <typename Key, typename T>
@@ -161,14 +161,14 @@ void map<Key, T>::swap(map& other) {
 template <typename Key, typename T>
 void map<Key, T>::merge(map& other) {
   for (auto it = other.begin(); it != other.end(); ++it) {
-    bool inserted = tree_.Add((*it).first, (*it).second);
+    bool inserted = tree_.add((*it).first, (*it).second);
     if (inserted) other.erase(it);
   }
 }
 
 template <typename Key, typename T>
 bool map<Key, T>::contains(const Key& key) const {
-  return tree_.Contains(key);
+  return tree_.contains(key);
 }
 
 template <typename Key, typename T>
@@ -190,13 +190,13 @@ map<Key, T>::MapIterator::MapIterator(const map<Key, T>& map, bool isSet) {
   isSet_ = isSet;
   if (isSet) {
     try {
-      it_ = map.tree_.Begin();
+      it_ = map.tree_.begin();
     } catch (std::exception& e) {
-      it_ = map.tree_.End();
+      it_ = map.tree_.end();
     }
-    if (it_ == map.tree_.End()) isSet_ = false;
+    if (it_ == map.tree_.end()) isSet_ = false;
   } else {
-    it_ = map.tree_.End();
+    it_ = map.tree_.end();
   }
 }
 
@@ -288,7 +288,7 @@ typename map<Key, T>::MapIterator map<Key, T>::MapIterator::operator--(int) {
 template <typename Key, typename T>
 typename map<Key, T>::value_type map<Key, T>::MapIterator::operator*() const {
   if (!isSet_) throw std::out_of_range("Out of range");
-  auto key = it_.Key();
+  auto key = it_.key();
   auto value = *it_;
   return std::make_pair(key, value);
 }
@@ -299,13 +299,13 @@ map<Key, T>::MapConstIterator::MapConstIterator(const map<Key, T>& map,
   isSet_ = isSet;
   if (isSet) {
     try {
-      it_ = map.tree_.Begin();
+      it_ = map.tree_.begin();
     } catch (std::exception& e) {
-      it_ = map.tree_.End();
+      it_ = map.tree_.end();
     }
-    if (it_ == map.tree_.End()) isSet_ = false;
+    if (it_ == map.tree_.end()) isSet_ = false;
   } else {
-    it_ = map.tree_.End();
+    it_ = map.tree_.end();
   }
 }
 
@@ -400,7 +400,7 @@ template <typename Key, typename T>
 const typename map<Key, T>::value_type
 map<Key, T>::MapConstIterator::operator*() const {
   if (!isSet_) throw std::out_of_range("Out of range");
-  auto key = it_.Key();
+  auto key = it_.key();
   auto value = *it_;
   return std::make_pair(key, value);  // const_cast?
 }

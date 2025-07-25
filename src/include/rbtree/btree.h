@@ -32,42 +32,42 @@ class Btree {
   }
   ~Btree() { delete root_; }
 
-  size_t Size() const { return size_; }
+  size_t size() const { return size_; }
 
-  bool Empty() const { return root_ == nullptr; }
+  bool empty() const { return root_ == nullptr; }
 
-  void Clear() {
+  void clear() {
     delete root_;
     root_ = nullptr;
     size_ = 0;
   }
 
-  bool Contains(const K &key) const {
+  bool contains(const K &key) const {
     Node *node = root_;
-    while (node && key != node->Key()) {
-      if (key < node->Key()) {
-        node = node->Left();
+    while (node && key != node->key()) {
+      if (key < node->key()) {
+        node = node->left();
       } else {
-        node = node->Right();
+        node = node->right();
       }
     }
     return node != nullptr;
   }
 
-  T &Get(const K &key) const {
+  T &get(const K &key) const {
     Node *node = root_;
-    while (node && key != node->Key()) {
-      if (key < node->Key()) {
-        node = node->Left();
+    while (node && key != node->key()) {
+      if (key < node->key()) {
+        node = node->left();
       } else {
-        node = node->Right();
+        node = node->right();
       }
     }
-    if (!node) throw std::out_of_range("Key not found");
-    return node->Value();
+    if (!node) throw std::out_of_range("key not found");
+    return node->value();
   }
 
-  virtual bool Add(const K &key, const T &value) {
+  virtual bool add(const K &key, const T &value) {
     if (!root_) {
       root_ = new Node(key, value);
       size_++;
@@ -77,67 +77,67 @@ class Btree {
     Node *parent = nullptr;
     while (node) {
       parent = node;
-      if (key == node->Key()) return false;
-      if (key < node->Key()) {
-        node = node->Left();
+      if (key == node->key()) return false;
+      if (key < node->key()) {
+        node = node->left();
       } else {
-        node = node->Right();
+        node = node->right();
       }
     }
     Node *new_node = new Node(key, value);
-    if (key < parent->Key()) {
-      parent->SetLeft(new_node);
+    if (key < parent->key()) {
+      parent->set_left(new_node);
     } else {
-      parent->SetRight(new_node);
+      parent->set_right(new_node);
     }
     size_++;
     return true;
   }
 
-  virtual bool Remove(const K &key) {
+  virtual bool remove(const K &key) {
     if (!root_) return false;
     Node *node = root_;
     Node *parent = nullptr;
-    while (node && key != node->Key()) {
+    while (node && key != node->key()) {
       parent = node;
-      if (key < node->Key()) {
-        node = node->Left();
+      if (key < node->key()) {
+        node = node->left();
       } else {
-        node = node->Right();
+        node = node->right();
       }
     }
     if (!node) return false;
 
     // parent = nullptr; // it's used further
     Node *temp_x, *temp_y;
-    if (!node->Left() && !node->Right()) {
+    if (!node->left() && !node->right()) {
       temp_x = nullptr;
-    } else if (!node->Left()) {
-      temp_x = node->Right();
-      node->SetRight(nullptr);  // else double free
-    } else if (!node->Right()) {
-      temp_x = node->Left();
-      node->SetLeft(nullptr);  // else double free
+    } else if (!node->left()) {
+      temp_x = node->right();
+      node->set_right(nullptr);  // else double free
+    } else if (!node->right()) {
+      temp_x = node->left();
+      node->set_left(nullptr);  // else double free
     } else {
       parent = node;
-      temp_y = node->Right();
-      while (temp_y->Left()) {
+      temp_y = node->right();
+      while (temp_y->left()) {
         parent = temp_y;
-        temp_y = temp_y->Left();
+        temp_y = temp_y->left();
       }
-      node->SetKey(temp_y->Key());
-      node->SetValue(temp_y->Value());
-      temp_x = temp_y->Right();
+      node->set_key(temp_y->key());
+      node->set_value(temp_y->value());
+      temp_x = temp_y->right();
       node = temp_y;
-      node->SetRight(nullptr);  // because right[temp_y] points to temp_x
+      node->set_right(nullptr);  // because right[temp_y] points to temp_x
     }
     if (!parent) {
       root_ = temp_x;
     } else {
-      if (node->Key() < parent->Key()) {
-        parent->SetLeft(temp_x);
+      if (node->key() < parent->key()) {
+        parent->set_left(temp_x);
       } else {
-        parent->SetRight(temp_x);
+        parent->set_right(temp_x);
       }
     }
     delete node;
@@ -167,7 +167,7 @@ class Btree {
     return *this;
   }
 
-  size_t MaxSize() const {
+  size_t max_size() const {
     return std::numeric_limits<size_t>::max() / sizeof(Node);
   }
 
@@ -180,7 +180,7 @@ class Btree {
           tree_ptr_(std::make_shared<Btree<K, T>>(*tree)),
           isSet_(isSet) {
       if (!tree) throw std::logic_error("No root present");
-      if (isSet) key_ = tree->GetLeastKey();
+      if (isSet) key_ = tree->get_least_key();
     }
 
     Iterator(const Btree<K, T>::Iterator &it)
@@ -222,7 +222,7 @@ class Btree {
     Iterator &operator++() {
       if (isSet_) {
         try {
-          key_ = tree_rawptr_->GetNextKey(key_);
+          key_ = tree_rawptr_->get_next_key(key_);
         } catch (std::exception &e) {
           isSet_ = false;
         }
@@ -233,7 +233,7 @@ class Btree {
       Iterator it = *this;
       if (isSet_) {
         try {
-          key_ = tree_rawptr_->GetNextKey(key_);
+          key_ = tree_rawptr_->get_next_key(key_);
         } catch (std::exception &e) {
           isSet_ = false;
         }
@@ -243,7 +243,7 @@ class Btree {
     Iterator &operator--() {
       if (isSet_) {
         try {
-          key_ = tree_rawptr_->GetPrevKey(key_);
+          key_ = tree_rawptr_->get_prev_key(key_);
         } catch (std::exception &ignored) {
         }
       }
@@ -253,19 +253,19 @@ class Btree {
       Iterator it = *this;
       if (isSet_) {
         try {
-          key_ = tree_rawptr_->GetPrevKey(key_);
+          key_ = tree_rawptr_->get_prev_key(key_);
         } catch (std::exception &ignored) {
         }
       }
       return it;
     }
 
-    K Key() const {
+    K key() const {
       if (isSet_) return key_;
       throw std::out_of_range("iterator is not set");
     }
     T &operator*() const {
-      if (isSet_) return tree_rawptr_->Get(key_);
+      if (isSet_) return tree_rawptr_->get(key_);
       throw std::out_of_range("iterator is not set");
     }
 
@@ -286,7 +286,7 @@ class Btree {
           tree_ptr_(std::make_shared<Btree<K, T>>(*tree)),
           isSet_(isSet) {
       if (!tree) throw std::logic_error("No root present");
-      if (isSet) key_ = tree->GetLargestKey();
+      if (isSet) key_ = tree->get_largest_key();
     }
 
     ReverseIterator(const Btree<K, T>::ReverseIterator &it)
@@ -328,7 +328,7 @@ class Btree {
     ReverseIterator &operator++() {
       if (isSet_) {
         try {
-          key_ = tree_rawptr_->GetPrevKey(key_);
+          key_ = tree_rawptr_->get_prev_key(key_);
         } catch (std::exception &e) {
           isSet_ = false;
         }
@@ -339,7 +339,7 @@ class Btree {
       ReverseIterator it = *this;
       if (isSet_) {
         try {
-          key_ = tree_rawptr_->GetPrevKey(key_);
+          key_ = tree_rawptr_->get_prev_key(key_);
         } catch (std::exception &e) {
           isSet_ = false;
         }
@@ -349,7 +349,7 @@ class Btree {
     ReverseIterator &operator--() {
       if (isSet_) {
         try {
-          key_ = tree_rawptr_->GetNextKey(key_);
+          key_ = tree_rawptr_->get_next_key(key_);
         } catch (std::exception &ignored) {
         }
       }
@@ -359,19 +359,19 @@ class Btree {
       ReverseIterator it = *this;
       if (isSet_) {
         try {
-          key_ = tree_rawptr_->GetNextKey(key_);
+          key_ = tree_rawptr_->get_next_key(key_);
         } catch (std::exception &ignored) {
         }
       }
       return it;
     }
 
-    K Key() const {
+    K key() const {
       if (isSet_) return key_;
       throw std::out_of_range("iterator is not set");
     }
     T &operator*() const {
-      if (isSet_) return tree_rawptr_->Get(key_);
+      if (isSet_) return tree_rawptr_->get(key_);
       throw std::out_of_range("iterator is not set");
     }
 
@@ -383,124 +383,124 @@ class Btree {
   };
   friend class ReverseIterator;
 
-  Iterator Begin() const {
-    if (!root_) return End();
+  Iterator begin() const {
+    if (!root_) return end();
     return Iterator(this, true);
   }
-  Iterator End() const { return Iterator(this, false); }
-  ReverseIterator Rbegin() const {
-    if (!root_) return Rend();
+  Iterator end() const { return Iterator(this, false); }
+  ReverseIterator rbegin() const {
+    if (!root_) return rend();
     return ReverseIterator(this, true);
   }
-  ReverseIterator Rend() const { return ReverseIterator(this, false); }
+  ReverseIterator rend() const { return ReverseIterator(this, false); }
 
-  Iterator Find(const K &key) const {
-    auto it = Begin();
-    while (it != End() && it.Key() != key) ++it;
+  Iterator find(const K &key) const {
+    auto it = begin();
+    while (it != end() && it.key() != key) ++it;
     return it;
   }
 
  protected:
-  K GetLargestKey() const {
+  K get_largest_key() const {
     if (!root_) throw std::logic_error("No root present");
     Node *node = root_;
-    while (node->Right()) node = node->Right();
-    return node->Key();
+    while (node->right()) node = node->right();
+    return node->key();
   }
-  K GetLeastKey() const {
+  K get_least_key() const {
     if (!root_) throw std::logic_error("No root present");
     Node *node = root_;
-    while (node->Left()) node = node->Left();
-    return node->Key();
+    while (node->left()) node = node->left();
+    return node->key();
   }
-  K GetNextKey(const K &key) const {
+  K get_next_key(const K &key) const {
     if (!root_) throw std::logic_error("No root present");
-    Node *result = DoTreeNext(root_, key);
+    Node *result = do_tree_next(root_, key);
     if (!result) throw std::logic_error("No next node");
-    return result->Key();
+    return result->key();
   }
-  Node *DoTreeNext(Node *node, const K &key) const {
+  Node *do_tree_next(Node *node, const K &key) const {
     if (!node) return NULL;
-    if (node->Key() > key) {
-      Node *candidate = DoTreeNext(node->Left(), key);
+    if (node->key() > key) {
+      Node *candidate = do_tree_next(node->left(), key);
       if (candidate) return candidate;
       return node;
     } else {
-      return DoTreeNext(node->Right(), key);
+      return do_tree_next(node->right(), key);
     }
   }
-  K GetPrevKey(const K &key) const {
+  K get_prev_key(const K &key) const {
     if (!root_) throw std::logic_error("No root present");
-    Node *result = DoTreePrev(root_, key);
+    Node *result = do_tree_prev(root_, key);
     if (!result) throw std::logic_error("No next node");
-    return result->Key();
+    return result->key();
   }
-  Node *DoTreePrev(Node *node, const K &key) const {
+  Node *do_tree_prev(Node *node, const K &key) const {
     if (!node) return NULL;
-    if (node->Key() < key) {
-      Node *candidate = DoTreePrev(node->Right(), key);
+    if (node->key() < key) {
+      Node *candidate = do_tree_prev(node->right(), key);
       if (candidate) return candidate;
       return node;
     } else {
-      return DoTreePrev(node->Left(), key);
+      return do_tree_prev(node->left(), key);
     }
   }
 
-  void TraverseAllLRT(
+  void traverse_all_LRT(
       std::function<void(const Node *, size_t)> callback) const {
-    TraverseNodeLRT(root_, 0, callback);
+    traverse_node_LRT(root_, 0, callback);
   }
-  void TraverseNodeLRT(
+  void traverse_node_LRT(
       const Node *node, size_t level,
       std::function<void(const Node *, size_t)> callback) const {
     if (!node) return;
-    Node *left = node->Left();
-    TraverseNodeLRT(left, level + 1, callback);
-    Node *right = node->Right();
-    TraverseNodeLRT(right, level + 1, callback);
+    Node *left = node->left();
+    traverse_node_LRT(left, level + 1, callback);
+    Node *right = node->right();
+    traverse_node_LRT(right, level + 1, callback);
     callback(node, level);
   }
-  void TraverseAll(std::function<void(const Node *, size_t)> callback) const {
-    TraverseNode(root_, 0, callback);
+  void traverse_all(std::function<void(const Node *, size_t)> callback) const {
+    traverse_node(root_, 0, callback);
   }
-  void TraverseNode(const Node *node, size_t level,
-                    std::function<void(const Node *, size_t)> callback) const {
+  void traverse_node(const Node *node, size_t level,
+                     std::function<void(const Node *, size_t)> callback) const {
     if (!node) return;
-    Node *right = node->Right();
-    TraverseNode(right, level + 1, callback);
+    Node *right = node->right();
+    traverse_node(right, level + 1, callback);
     callback(node, level);
-    Node *left = node->Left();
-    TraverseNode(left, level + 1, callback);
+    Node *left = node->left();
+    traverse_node(left, level + 1, callback);
   }
 
-  Node *Merge(Node *t1, Node *t2) {
+  Node *merge(Node *t1, Node *t2) {
     if (!t1 && !t2) return nullptr;
     if (!t1) return new Node(*t2);
     if (!t2) return new Node(*t1);
 
-    if (t1->Key() == t2->Key()) {
+    if (t1->key() == t2->key()) {
       Node *merged = t1;
-      merged->SetLeft(Merge(t1->Left(), t2->Left()));
-      merged->SetRight(Merge(t1->Right(), t2->Right()));
+      merged->set_left(merge(t1->left(), t2->left()));
+      merged->set_right(merge(t1->right(), t2->right()));
       return merged;
     }
 
     Node *copied = t1;
-    copied = InsertCopy(copied, t2);  // returns root_
+    copied = insert_copy(copied, t2);  // returns root_
     return copied;
   }
 
-  Node *InsertCopy(Node *dest, Node *src) {
+  Node *insert_copy(Node *dest, Node *src) {
     if (!src) return dest;
-    dest = RootInsert(dest, src);
-    InsertCopy(dest, src->Left());
-    InsertCopy(dest, src->Right());
+    dest = root_insert(dest, src);
+    insert_copy(dest, src->left());
+    insert_copy(dest, src->right());
     return dest;
   }
 
-  Node *RootInsert(Node *dest, Node *newNode) {
-    K key = newNode->Key();
-    T value = newNode->Value();
+  Node *root_insert(Node *dest, Node *newNode) {
+    K key = newNode->key();
+    T value = newNode->value();
     if (!dest) {  // not happening
       dest = new Node(key, value);
       size_++;
@@ -510,19 +510,19 @@ class Btree {
     Node *parent = nullptr;
     while (node) {
       parent = node;
-      if (key < node->Key()) {
-        node = node->Left();
-      } else if (key > node->Key()) {
-        node = node->Right();
+      if (key < node->key()) {
+        node = node->left();
+      } else if (key > node->key()) {
+        node = node->right();
       } else {
         return dest;  // preserve as is
       }
     }
     Node *temp = new Node(key, value);
-    if (key < parent->Key()) {
-      parent->SetLeft(temp);
+    if (key < parent->key()) {
+      parent->set_left(temp);
     } else {
-      parent->SetRight(temp);
+      parent->set_right(temp);
     }
     size_++;
     return dest;
@@ -531,16 +531,16 @@ class Btree {
  protected:
   class Node {
    public:
-    enum class Color { red, black };
+    enum class color { red, black };
     Node() {
       value_ptr_ = nullptr;
       parent_ = nullptr;
       left_ = nullptr;
       right_ = nullptr;
-      color_ = Color::black;
+      color_ = color::black;
     }
     Node(const K &key, const T &value, Node *parent, Node *left, Node *right,
-         Color color)
+         color color)
         : key_(key),
           value_ptr_(std::make_shared<T>(value)),
           parent_(parent),
@@ -548,7 +548,7 @@ class Btree {
           right_(right),
           color_(color) {}
     Node(const K &key, const T &value)
-        : Node(key, value, nullptr, nullptr, nullptr, Color::black) {}
+        : Node(key, value, nullptr, nullptr, nullptr, color::black) {}
     Node(const Node &node)
         : key_(node.key_), value_ptr_(std::make_shared<T>(*(node.value_ptr_))) {
       parent_ = nullptr;
@@ -561,20 +561,20 @@ class Btree {
       if (right_) delete right_;
     }
 
-    K Key() const { return key_; }
-    T &Value() const { return *value_ptr_; }
-    Node *Parent() const { return parent_; }
-    Node *Left() const { return left_; }
-    Node *Right() const { return right_; }
+    K key() const { return key_; }
+    T &value() const { return *value_ptr_; }
+    Node *parent() const { return parent_; }
+    Node *left() const { return left_; }
+    Node *right() const { return right_; }
 
-    void SetKey(const K &key) { this->key_ = key; }
-    void SetValue(const T &value) { value_ptr_ = std::make_shared<T>(value); }
-    void SetParent(Node *parent) { parent_ = parent; }
-    void SetLeft(Node *left) { left_ = left; }
-    void SetRight(Node *right) { right_ = right; }
+    void set_key(const K &key) { this->key_ = key; }
+    void set_value(const T &value) { value_ptr_ = std::make_shared<T>(value); }
+    void set_parent(Node *parent) { parent_ = parent; }
+    void set_left(Node *left) { left_ = left; }
+    void set_right(Node *right) { right_ = right; }
 
-    enum Color Color() const { return color_; }
-    void SetColor(enum Color color) { color_ = color; }
+    enum color color() const { return color_; }
+    void set_color(enum color color) { color_ = color; }
 
    private:
     K key_;
@@ -582,7 +582,7 @@ class Btree {
     Node *parent_;
     Node *left_;
     Node *right_;
-    enum Color color_;
+    enum color color_;
   };
 };
 
