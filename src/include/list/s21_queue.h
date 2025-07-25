@@ -1,14 +1,14 @@
 #ifndef S21_QUEUE_H_
 #define S21_QUEUE_H_
 
-#include "s21_list.h"  // Используем вашу реализацию list как основу
+#include "s21_list.h"  // За основу взят list
 
 namespace s21 {
 
 template <typename T>
 class queue {
  private:
-  // Основа реализации - ваш list
+  // Основан на list
   list<T> container_;
 
  public:
@@ -89,7 +89,6 @@ class queue {
   // Вставка нескольких элементов в конец
   template <typename... Args>
   void insert_many_back(Args&&... args) {
-    // Используем fold expression для последовательной вставки
     (container_.push_back(std::forward<Args>(args)), ...);
   }
 };

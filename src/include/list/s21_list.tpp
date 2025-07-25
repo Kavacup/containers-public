@@ -206,8 +206,6 @@ void list<T>::swap(list& other) noexcept {
   std::swap(size_, other.size_);
 }
 
-// ... остальной код без изменений ...
-
 template <typename T>
 template <typename... Args>
 typename list<T>::iterator list<T>::insert_many(iterator pos, Args&&... args) {
@@ -247,8 +245,6 @@ typename list<T>::iterator list<T>::insert_many(iterator pos, Args&&... args) {
   }
   return pos;
 }
-
-// ... остальной код без изменений ...
 
 template <typename T>
 template <typename... Args>

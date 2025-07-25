@@ -75,9 +75,9 @@ class list {
   void pop_front();
   void swap(list& other) noexcept;
 
-  // Part 3
+  // Insert_many методы
   template <typename... Args>
-  iterator insert_many(iterator pos, Args&&... args);  // Исправлено
+  iterator insert_many(iterator pos, Args&&... args);
 
   template <typename... Args>
   void insert_many_back(Args&&... args);
@@ -129,7 +129,6 @@ class list<T>::ListIterator {
   Node* current_;
 };
 
-// Константный итератор
 // Константный итератор
 template <typename T>
 class list<T>::ListConstIterator : public ListIterator {
