@@ -98,6 +98,9 @@ class Btree {
   Iterator find(const K &key) const;
 
  protected:
+  bool add_find_prev_node(Node **prev, const K &key);
+  bool remove_find_nodes(const K &key, Node **parent, Node **node);
+  void remove_main_algo(Node *node, Node *parent);
   K get_largest_key() const;
   K get_least_key() const;
   K get_next_key(const K &key) const;

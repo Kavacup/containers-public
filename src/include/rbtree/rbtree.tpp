@@ -32,25 +32,6 @@ RBtree<K, T>::RBtree(RBtree<K, T> &&tree) {
 }
 
 template <typename K, typename T>
-bool RBtree<K, T>::add_find_prev_node(Node **prev, const K &key) {
-  Node *prev_tmp = nullptr;
-  Node *node = this->root_;
-  bool free_key = true;
-  while (node && free_key) {
-    prev_tmp = node;
-    if (key == node->key())
-      free_key = false;
-    else if (key < node->key()) {
-      node = node->left();
-    } else {
-      node = node->right();
-    }
-  }
-  *prev = prev_tmp;
-  return free_key;
-}
-
-template <typename K, typename T>
 RBtree<K, T>::Node *RBtree<K, T>::add_create_new_node(Node *prev, const K &key,
                                                       const T &value) {
   Node *new_node = new Node(key, value);
@@ -69,7 +50,7 @@ RBtree<K, T>::Node *RBtree<K, T>::add_create_new_node(Node *prev, const K &key,
 template <typename K, typename T>
 bool RBtree<K, T>::add(const K &key, const T &value) {
   Node *prev;
-  bool free_key = add_find_prev_node(&prev, key);
+  bool free_key = this->add_find_prev_node(&prev, key);
   if (free_key) {
     Node *new_node = add_create_new_node(prev, key, value);
     RB_insert_fixup(new_node);

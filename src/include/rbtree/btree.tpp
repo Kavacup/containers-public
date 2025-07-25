@@ -83,49 +83,68 @@ T &Btree<K, T>::get(const K &key) const {
 }
 
 template <typename K, typename T>
-bool Btree<K, T>::add(const K &key, const T &value) {
-  if (!root_) {
-    root_ = new Node(key, value);
-    size_++;
-    return true;
-  }
-  Node *node = root_;
-  Node *parent = nullptr;
-  while (node) {
-    parent = node;
-    if (key == node->key()) return false;
-    if (key < node->key()) {
+bool Btree<K, T>::add_find_prev_node(Node **prev, const K &key) {
+  Node *prev_tmp = nullptr;
+  Node *node = this->root_;
+  bool free_key = true;
+  while (node && free_key) {
+    prev_tmp = node;
+    if (key == node->key())
+      free_key = false;
+    else if (key < node->key()) {
       node = node->left();
     } else {
       node = node->right();
     }
   }
-  Node *new_node = new Node(key, value);
-  if (key < parent->key()) {
-    parent->set_left(new_node);
-  } else {
-    parent->set_right(new_node);
-  }
-  size_++;
-  return true;
+  *prev = prev_tmp;
+  return free_key;
 }
 
 template <typename K, typename T>
-bool Btree<K, T>::remove(const K &key) {
-  if (!root_) return false;
-  Node *node = root_;
-  Node *parent = nullptr;
-  while (node && key != node->key()) {
-    parent = node;
-    if (key < node->key()) {
-      node = node->left();
-    } else {
-      node = node->right();
+bool Btree<K, T>::add(const K &key, const T &value) {
+  bool free_key;
+  if (!root_) {
+    free_key = true;
+    root_ = new Node(key, value);
+    size_++;
+  } else {
+    Node *parent;
+    free_key = add_find_prev_node(&parent, key);
+    if (free_key) {
+      Node *new_node = new Node(key, value);
+      if (key < parent->key()) {
+        parent->set_left(new_node);
+      } else {
+        parent->set_right(new_node);
+      }
+      size_++;
     }
   }
-  if (!node) return false;
+  return free_key;
+}
 
-  // parent = nullptr; // it's used further
+template <typename K, typename T>
+bool Btree<K, T>::remove_find_nodes(const K &key, Node **parent, Node **node) {
+  Node *node_tmp = root_;
+  Node *parent_tmp = nullptr;
+  bool found = true;
+  while (node_tmp && key != node_tmp->key()) {
+    parent_tmp = node_tmp;
+    if (key < node_tmp->key()) {
+      node_tmp = node_tmp->left();
+    } else {
+      node_tmp = node_tmp->right();
+    }
+  }
+  if (!node_tmp) found = false;
+  *parent = parent_tmp;
+  *node = node_tmp;
+  return found;
+}
+
+template <typename K, typename T>
+void Btree<K, T>::remove_main_algo(Node *node, Node *parent) {
   Node *temp_x, *temp_y;
   if (!node->left() && !node->right()) {
     temp_x = nullptr;
@@ -159,7 +178,23 @@ bool Btree<K, T>::remove(const K &key) {
   }
   delete node;
   size_--;
-  return true;
+}
+
+template <typename K, typename T>
+bool Btree<K, T>::remove(const K &key) {
+  bool result = true;
+  if (!root_) {
+    result = false;
+  } else {
+    Node *node, *parent;
+    bool found = remove_find_nodes(key, &parent, &node);
+    if (!found) {
+      result = false;
+    } else {
+      remove_main_algo(node, parent);
+    }
+  }
+  return result;
 }
 
 template <typename K, typename T>
