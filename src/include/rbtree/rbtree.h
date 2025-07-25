@@ -23,6 +23,8 @@ class RBtree : public Btree<K, T> {
 
  private:
   Node *add_create_new_node(Node *prev, const K &key, const T &value);
+  void RB_insert_fixup_case_1(Node *grand_parent, Node *parent, Node **node);
+  void RB_insert_fixup_case_2(Node *grand_parent, Node *parent, Node **node);
   void RB_insert_fixup(Node *node);
 
   Node *remove_find_node(const K &key);
@@ -32,6 +34,8 @@ class RBtree : public Btree<K, T> {
                             Node *target);
   void remove_delete_fixup(Node *deleted_son, Node *fixup_node);
   void remove_delete_node(Node *deleted);
+  void RB_remove_fixup_case_1(Node **node);
+  void RB_remove_fixup_case_2(Node **node);
   void RB_remove_fixup(Node *node);
 
   void left_rotation(Node *node);
