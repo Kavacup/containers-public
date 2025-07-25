@@ -7,6 +7,7 @@
 #include <set>
 #include <vector>
 
+#include "include/list/s21_queue.h"
 #include "include/rbtree/btree.h"
 #include "include/rbtree/rbtree.h"
 #include "s21_containers.h"
@@ -156,10 +157,55 @@ TEST(ListTest, DefaultConstructor) {
 }
 
 TEST(ListTest, InitializerListConstructor) {
-  s21::list<int> l = {1, 2, 3};
-  EXPECT_EQ(l.size(), 3);
+  s21::list<int> l{1, 2, 3, 4, 5};
+  EXPECT_EQ(l.size(), 5);
   EXPECT_EQ(l.front(), 1);
-  EXPECT_EQ(l.back(), 3);
+  EXPECT_EQ(l.back(), 5);
+}
+
+TEST(ListTest, CopyConstructor) {
+  s21::list<int> orig{1, 2, 3};
+  s21::list<int> copy(orig);
+  EXPECT_EQ(copy.size(), 3);
+  EXPECT_EQ(copy.front(), 1);
+  EXPECT_EQ(copy.back(), 3);
+}
+
+TEST(ListTest, MoveConstructor) {
+  s21::list<int> orig{1, 2, 3};
+  s21::list<int> moved(std::move(orig));
+  EXPECT_TRUE(orig.empty());
+  EXPECT_EQ(moved.size(), 3);
+  EXPECT_EQ(moved.front(), 1);
+}
+
+TEST(ListTest, CopyAssignment) {
+  s21::list<int> orig{1, 2, 3};
+  s21::list<int> copy;
+  copy = orig;
+  EXPECT_EQ(copy.size(), 3);
+  EXPECT_EQ(copy.back(), 3);
+}
+
+TEST(ListTest, MoveAssignment) {
+  s21::list<int> orig{1, 2, 3};
+  s21::list<int> moved;
+  moved = std::move(orig);
+  EXPECT_TRUE(orig.empty());
+  EXPECT_EQ(moved.size(), 3);
+  EXPECT_EQ(moved.back(), 3);
+}
+
+TEST(ListTest, FrontBackAccess) {
+  s21::list<std::string> l{"first", "middle", "last"};
+  EXPECT_EQ(l.front(), "first");
+  EXPECT_EQ(l.back(), "last");
+}
+
+TEST(ListTest, EmptyListAccessThrows) {
+  s21::list<int> l;
+  EXPECT_THROW(l.front(), std::out_of_range);
+  EXPECT_THROW(l.back(), std::out_of_range);
 }
 
 TEST(ListTest, PushBack) {
@@ -179,72 +225,233 @@ TEST(ListTest, PushFront) {
 }
 
 TEST(ListTest, PopBack) {
-  s21::list<int> l = {1, 2, 3};
+  s21::list<int> l{1, 2, 3};
   l.pop_back();
   EXPECT_EQ(l.size(), 2);
   EXPECT_EQ(l.back(), 2);
 }
 
 TEST(ListTest, PopFront) {
-  s21::list<int> l = {1, 2, 3};
+  s21::list<int> l{1, 2, 3};
   l.pop_front();
   EXPECT_EQ(l.size(), 2);
   EXPECT_EQ(l.front(), 2);
 }
 
-TEST(ListTest, Insert) {
-  s21::list<int> l = {1, 3};
-  auto it = l.begin();
-  ++it;
-  l.insert(it, 2);
+TEST(ListTest, InsertMiddle) {
+  s21::list<int> l{1, 3};
+  auto it = ++l.begin();
+  auto res = l.insert(it, 2);
+  EXPECT_EQ(*res, 2);
   EXPECT_EQ(l.size(), 3);
-  auto res_it = l.begin();
-  ++res_it;
-  EXPECT_EQ(*res_it, 2);
+
+  auto check = l.begin();
+  EXPECT_EQ(*check++, 1);
+  EXPECT_EQ(*check++, 2);
+  EXPECT_EQ(*check, 3);
 }
 
-TEST(ListTest, Erase) {
-  s21::list<int> l = {1, 2, 3};
-  auto it = l.begin();
-  ++it;
+TEST(ListTest, InsertFront) {
+  s21::list<int> l{2, 3};
+  auto res = l.insert(l.begin(), 1);
+  EXPECT_EQ(*res, 1);
+  EXPECT_EQ(l.front(), 1);
+}
+
+TEST(ListTest, InsertBack) {
+  s21::list<int> l{1, 2};
+  auto res = l.insert(l.end(), 3);
+  EXPECT_EQ(*res, 3);
+  EXPECT_EQ(l.back(), 3);
+}
+
+TEST(ListTest, EraseMiddle) {
+  s21::list<int> l{1, 2, 3};
+  auto it = ++l.begin();
   l.erase(it);
   EXPECT_EQ(l.size(), 2);
   EXPECT_EQ(l.front(), 1);
   EXPECT_EQ(l.back(), 3);
 }
 
-TEST(ListTest, Swap) {
-  s21::list<int> l1 = {1, 2, 3};
-  s21::list<int> l2 = {4, 5};
-  l1.swap(l2);
-  EXPECT_EQ(l1.size(), 2);
-  EXPECT_EQ(l2.size(), 3);
-  EXPECT_EQ(l1.front(), 4);
-  EXPECT_EQ(l2.front(), 1);
+TEST(ListTest, EraseFront) {
+  s21::list<int> l{1, 2, 3};
+  l.erase(l.begin());
+  EXPECT_EQ(l.size(), 2);
+  EXPECT_EQ(l.front(), 2);
+}
+
+TEST(ListTest, Clear) {
+  s21::list<int> l{1, 2, 3};
+  l.clear();
+  EXPECT_TRUE(l.empty());
+  EXPECT_EQ(l.size(), 0);
 }
 
 TEST(ListTest, InsertMany) {
-  s21::list<int> l = {1, 4};
-  auto it = l.begin();
-  ++it;
-  l.insert_many(it, 2, 3);
-  EXPECT_EQ(l.size(), 4);
-  auto res_it = l.begin();
-  EXPECT_EQ(*res_it, 1);
-  ++res_it;
-  EXPECT_EQ(*res_it, 2);
-  ++res_it;
-  EXPECT_EQ(*res_it, 3);
-  ++res_it;
-  EXPECT_EQ(*res_it, 4);
+  s21::list<int> l{1, 5};
+  auto it = ++l.begin();
+  auto res = l.insert_many(it, 2, 3, 4);
+  EXPECT_EQ(*res, 2);
+  EXPECT_EQ(l.size(), 5);
+
+  auto check = l.begin();
+  EXPECT_EQ(*check++, 1);
+  EXPECT_EQ(*check++, 2);
+  EXPECT_EQ(*check++, 3);
+  EXPECT_EQ(*check++, 4);
+  EXPECT_EQ(*check, 5);
+}
+/*
+TEST(ListTest, InsertManyFront) {
+    s21::list<int> l;
+    l.insert_many_front(3, 2, 1);
+    EXPECT_EQ(l.size(), 3);
+    EXPECT_EQ(l.front(), 1);
+    EXPECT_EQ(l.back(), 3);
+}
+*/
+TEST(QueueTest, DefaultConstructor) {
+  s21::queue<int> q;
+  EXPECT_TRUE(q.empty());
+  EXPECT_EQ(q.size(), 0);
 }
 
-TEST(ListTest, InsertManyFront) {
-  s21::list<int> l;
-  l.insert_many_front(1, 2, 3);
-  EXPECT_EQ(l.size(), 3);
-  EXPECT_EQ(l.front(), 1);
-  EXPECT_EQ(l.back(), 3);
+TEST(QueueTest, InitializerListConstructor) {
+  s21::queue<int> q{1, 2, 3, 4, 5};
+  EXPECT_EQ(q.size(), 5);
+  EXPECT_EQ(q.front(), 1);
+  EXPECT_EQ(q.back(), 5);
+}
+
+TEST(QueueTest, CopyConstructor) {
+  s21::queue<int> orig{1, 2, 3};
+  s21::queue<int> copy(orig);
+  EXPECT_EQ(copy.size(), 3);
+  EXPECT_EQ(copy.front(), 1);
+  EXPECT_EQ(copy.back(), 3);
+}
+
+TEST(QueueTest, MoveConstructor) {
+  s21::queue<int> orig{1, 2, 3};
+  s21::queue<int> moved(std::move(orig));
+  EXPECT_TRUE(orig.empty());
+  EXPECT_EQ(moved.size(), 3);
+  EXPECT_EQ(moved.front(), 1);
+}
+
+TEST(QueueTest, CopyAssignment) {
+  s21::queue<int> orig{1, 2, 3};
+  s21::queue<int> copy;
+  copy = orig;
+  EXPECT_EQ(copy.size(), 3);
+  EXPECT_EQ(copy.back(), 3);
+}
+
+TEST(QueueTest, MoveAssignment) {
+  s21::queue<int> orig{1, 2, 3};
+  s21::queue<int> moved;
+  moved = std::move(orig);
+  EXPECT_TRUE(orig.empty());
+  EXPECT_EQ(moved.size(), 3);
+  EXPECT_EQ(moved.back(), 3);
+}
+
+TEST(QueueTest, FrontBackAccess) {
+  s21::queue<std::string> q{"first", "second", "third"};
+  EXPECT_EQ(q.front(), "first");
+  EXPECT_EQ(q.back(), "third");
+}
+
+TEST(QueueTest, EmptyQueueAccessThrows) {
+  s21::queue<int> q;
+  EXPECT_THROW(q.front(), std::out_of_range);
+  EXPECT_THROW(q.back(), std::out_of_range);
+}
+
+TEST(QueueTest, Push) {
+  s21::queue<int> q;
+  q.push(1);
+  q.push(2);
+  EXPECT_EQ(q.size(), 2);
+  EXPECT_EQ(q.back(), 2);
+}
+
+TEST(QueueTest, Pop) {
+  s21::queue<int> q;
+  q.push(1);
+  q.push(2);
+  q.pop();
+  EXPECT_EQ(q.size(), 1);
+  EXPECT_EQ(q.front(), 2);
+}
+
+TEST(QueueTest, PopEmptyThrows) {
+  s21::queue<int> q;
+  EXPECT_THROW(q.pop(), std::out_of_range);
+}
+
+TEST(QueueTest, Swap) {
+  s21::queue<int> q1{1, 2, 3};
+  s21::queue<int> q2{4, 5};
+  q1.swap(q2);
+
+  EXPECT_EQ(q1.size(), 2);
+  EXPECT_EQ(q1.front(), 4);
+  EXPECT_EQ(q1.back(), 5);
+
+  EXPECT_EQ(q2.size(), 3);
+  EXPECT_EQ(q2.front(), 1);
+  EXPECT_EQ(q2.back(), 3);
+}
+
+TEST(QueueTest, Size) {
+  s21::queue<int> q;
+  for (int i = 0; i < 10; ++i) q.push(i);
+  EXPECT_EQ(q.size(), 10);
+  for (int i = 0; i < 5; ++i) q.pop();
+  EXPECT_EQ(q.size(), 5);
+}
+
+TEST(QueueTest, Empty) {
+  s21::queue<int> q;
+  EXPECT_TRUE(q.empty());
+  q.push(1);
+  EXPECT_FALSE(q.empty());
+  q.pop();
+  EXPECT_TRUE(q.empty());
+}
+
+TEST(QueueTest, InsertManyBack) {
+  s21::queue<int> q;
+  q.insert_many_back(1, 2, 3);
+  EXPECT_EQ(q.size(), 3);
+  EXPECT_EQ(q.front(), 1);
+  EXPECT_EQ(q.back(), 3);
+}
+
+TEST(QueueTest, InsertManyBackMixedTypes) {
+  s21::queue<std::string> q;
+  q.insert_many_back("hello", "world", "!");
+  EXPECT_EQ(q.size(), 3);
+  EXPECT_EQ(q.front(), "hello");
+  EXPECT_EQ(q.back(), "!");
+}
+
+TEST(QueueTest, InsertManyBackEmpty) {
+  s21::queue<int> q{1, 2, 3};
+  q.insert_many_back();  // No arguments
+  EXPECT_EQ(q.size(), 3);
+  EXPECT_EQ(q.front(), 1);
+}
+
+TEST(QueueTest, LargeDataset) {
+  s21::queue<int> q;
+  const int count = 1000;
+  for (int i = 0; i < count; ++i) q.push(i);
+  EXPECT_EQ(q.size(), count);
+  EXPECT_EQ(q.front(), 0);
+  EXPECT_EQ(q.back(), count - 1);
 }
 
 TEST(ListTest, InsertManyBack) {

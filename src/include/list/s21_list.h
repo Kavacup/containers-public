@@ -130,12 +130,15 @@ class list<T>::ListIterator {
 };
 
 // Константный итератор
+// Константный итератор
 template <typename T>
 class list<T>::ListConstIterator : public ListIterator {
  public:
   ListConstIterator() : ListIterator() {}
   explicit ListConstIterator(Node* node) : ListIterator(node) {}
-  const_reference operator*() const { return ListIterator::operator*(); }
+  const_reference operator*() const {
+    return const_cast<const Node*>(this->node())->value;
+  }
 };
 
 }  // namespace s21
