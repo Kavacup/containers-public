@@ -8,7 +8,6 @@
 #include <stdexcept>
 #include <vector>
 
-#include "include/list/s21_queue.h"
 #include "include/rbtree/btree.h"
 #include "include/rbtree/rbtree.h"
 #include "s21_containers.h"
