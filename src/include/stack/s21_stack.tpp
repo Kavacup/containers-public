@@ -1,0 +1,81 @@
+#ifndef S21_STACK_TPP_
+#define S21_STACK_TPP_
+
+#include "s21_stack.h"
+
+namespace s21 {
+
+// Конструкторы
+template <typename T>
+stack<T>::stack() = default;
+
+template <typename T>
+stack<T>::stack(std::initializer_list<value_type> init) : data_(init) {}
+
+template <typename T>
+stack<T>::stack(const stack& other) = default;
+
+template <typename T>
+stack<T>::stack(stack&& other) noexcept = default;
+
+// Операторы присваивания
+template <typename T>
+stack<T>& stack<T>::operator=(const stack& other) = default;
+
+template <typename T>
+stack<T>& stack<T>::operator=(stack&& other) noexcept = default;
+
+// Деструктор
+template <typename T>
+stack<T>::~stack() = default;
+
+// Методы
+template <typename T>
+bool stack<T>::empty() const noexcept {
+  return data_.empty();
+}
+
+template <typename T>
+typename stack<T>::size_type stack<T>::size() const noexcept {
+  return data_.size();
+}
+
+template <typename T>
+typename stack<T>::reference stack<T>::top() {
+  return data_.back();
+}
+
+template <typename T>
+typename stack<T>::const_reference stack<T>::top() const {
+  return data_.back();
+}
+
+template <typename T>
+void stack<T>::push(const_reference value) {
+  data_.push_back(value);
+}
+
+template <typename T>
+void stack<T>::push(value_type&& value) {
+  data_.push_back(std::move(value));
+}
+
+template <typename T>
+template <typename... Args>
+void stack<T>::emplace(Args&&... args) {
+  data_.emplace_back(std::forward<Args>(args)...);
+}
+
+template <typename T>
+void stack<T>::pop() {
+  data_.pop_back();
+}
+
+template <typename T>
+void stack<T>::swap(stack& other) noexcept {
+  data_.swap(other.data_);
+}
+
+}  // namespace s21
+
+#endif  // S21_STACK_TPP_
