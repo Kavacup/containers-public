@@ -1,6 +1,8 @@
 #ifndef S21_STACK_TPP_
 #define S21_STACK_TPP_
 
+#include <stdexcept>
+
 #include "s21_stack.h"
 
 namespace s21 {
@@ -42,11 +44,17 @@ typename stack<T>::size_type stack<T>::size() const noexcept {
 
 template <typename T>
 typename stack<T>::reference stack<T>::top() {
+  if (data_.empty()) {
+    throw std::out_of_range("Stack is empty");
+  }
   return data_.back();
 }
 
 template <typename T>
 typename stack<T>::const_reference stack<T>::top() const {
+  if (data_.empty()) {
+    throw std::out_of_range("Stack is empty");
+  }
   return data_.back();
 }
 
@@ -68,6 +76,9 @@ void stack<T>::emplace(Args&&... args) {
 
 template <typename T>
 void stack<T>::pop() {
+  if (data_.empty()) {
+    throw std::out_of_range("Stack is empty");
+  }
   data_.pop_back();
 }
 
