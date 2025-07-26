@@ -15,6 +15,82 @@
 namespace s21 {
 namespace test {
 
+TEST(StackTest, int_test_ok) {
+  stack<int> data;
+  data.push(10);
+  data.push(20);
+  data.push(30);
+  EXPECT_EQ(data.size(), 3);
+  EXPECT_EQ(data.top(), 30);
+  data.pop();
+  EXPECT_EQ(data.top(), 20);
+  data.pop();
+  EXPECT_EQ(data.top(), 10);
+  data.pop();
+  EXPECT_TRUE(data.empty());
+}
+
+TEST(StackTest, char_test_ok) {
+  stack<char> data;
+  data.push('a');
+  data.push('b');
+  data.push('c');
+  EXPECT_EQ(data.size(), 3);
+  EXPECT_EQ(data.top(), 'c');
+  data.pop();
+  EXPECT_EQ(data.top(), 'b');
+  data.pop();
+  EXPECT_EQ(data.top(), 'a');
+  data.pop();
+  EXPECT_TRUE(data.empty());
+}
+
+TEST(StackTest, int_swap_test) {
+  stack<int> data;
+  data.push(1);
+  data.push(2);
+  EXPECT_EQ(data.size(), 2);
+  EXPECT_EQ(data.top(), 2);
+
+  stack<int> data2;
+  data2.push(11);
+  data2.push(22);
+  data2.push(33);
+  EXPECT_EQ(data2.size(), 3);
+  EXPECT_EQ(data2.top(), 33);
+
+  data.swap(data2);
+
+  EXPECT_EQ(data.size(), 3);
+  EXPECT_EQ(data.top(), 33);
+
+  EXPECT_EQ(data2.size(), 2);
+  EXPECT_EQ(data2.top(), 2);
+}
+
+TEST(StackTest, char_swap_test) {
+  stack<char> data;
+  data.push('l');
+  data.push('e');
+  EXPECT_EQ(data.size(), 2);
+  EXPECT_EQ(data.top(), 'e');
+
+  stack<char> data2;
+  data2.push('s');
+  data2.push('m');
+  data2.push('l');
+  EXPECT_EQ(data2.size(), 3);
+  EXPECT_EQ(data2.top(), 'l');
+
+  data.swap(data2);
+
+  EXPECT_EQ(data.size(), 3);
+  EXPECT_EQ(data.top(), 'l');
+
+  EXPECT_EQ(data2.size(), 2);
+  EXPECT_EQ(data2.top(), 'e');
+}
+
 TEST(VectorTest, DefaultConstructor) {
   vector<int> v;
   EXPECT_TRUE(v.empty());
