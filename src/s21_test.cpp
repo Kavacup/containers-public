@@ -5,6 +5,7 @@
 #include <map>
 #include <random>
 #include <set>
+#include <stdexcept>
 #include <vector>
 
 #include "include/list/s21_queue.h"
@@ -14,6 +15,122 @@
 
 namespace s21 {
 namespace test {
+
+TEST(StackTest, DefaultConstructor) {
+  stack<int> s;
+  EXPECT_TRUE(s.empty());
+  EXPECT_EQ(s.size(), 0);
+}
+
+TEST(StackTest, InitializerListConstructor) {
+  stack<int> s = {1, 2, 3, 4};
+  EXPECT_EQ(s.size(), 4);
+  EXPECT_EQ(s.top(), 4);
+}
+
+TEST(StackTest, CopyConstructor) {
+  stack<int> original;
+  original.push(1);
+  original.push(2);
+
+  stack<int> copy(original);
+  EXPECT_EQ(copy.size(), 2);
+  EXPECT_EQ(copy.top(), 2);
+}
+
+TEST(StackTest, MoveConstructor) {
+  stack<int> original;
+  original.push(1);
+  original.push(2);
+
+  stack<int> moved(std::move(original));
+  EXPECT_EQ(moved.size(), 2);
+  EXPECT_TRUE(original.empty());
+}
+
+TEST(StackTest, CopyAssignment) {
+  stack<int> original;
+  original.push(1);
+  original.push(2);
+
+  stack<int> copy;
+  copy = original;
+  EXPECT_EQ(copy.size(), 2);
+  EXPECT_EQ(original.size(), 2);
+  EXPECT_EQ(copy.top(), 2);
+}
+
+TEST(StackTest, MoveAssignment) {
+  stack<int> original;
+  original.push(1);
+  original.push(2);
+
+  stack<int> moved;
+  moved = std::move(original);
+  EXPECT_EQ(moved.size(), 2);
+  EXPECT_TRUE(original.empty());
+}
+
+TEST(StackTest, PopEmptyStack) {
+  stack<int> s;
+  EXPECT_THROW(s.pop(), std::out_of_range);
+}
+
+TEST(StackTest, TopEmptyStack) {
+  stack<int> s;
+  EXPECT_THROW(s.top(), std::out_of_range);
+}
+
+TEST(StackTest, ConstTop) {
+  const stack<int> s = {1, 2, 3};
+  EXPECT_EQ(s.top(), 3);
+}
+
+TEST(StackTest, EmplaceCustomType) {
+  struct Point {
+    double x, y;
+    Point() : x(0), y(0) {}
+    Point(double x, double y) : x(x), y(y) {}
+  };
+
+  stack<Point> s;
+  s.emplace(1.5, 2.5);
+  s.emplace(3.5, 4.5);
+
+  EXPECT_EQ(s.size(), 2);
+  EXPECT_DOUBLE_EQ(s.top().x, 3.5);
+  EXPECT_DOUBLE_EQ(s.top().y, 4.5);
+}
+
+TEST(StackTest, SwapWithEmpty) {
+  stack<int> s1 = {1, 2, 3};
+  stack<int> s2;
+
+  s1.swap(s2);
+
+  EXPECT_TRUE(s1.empty());
+  EXPECT_EQ(s2.size(), 3);
+  EXPECT_EQ(s2.top(), 3);
+}
+
+TEST(StackTest, LargeStack) {
+  stack<int> s;
+  const int count = 10000;
+
+  for (int i = 0; i < count; ++i) {
+    s.push(i);
+  }
+
+  EXPECT_EQ(s.size(), count);
+  EXPECT_EQ(s.top(), count - 1);
+
+  for (int i = count - 1; i >= 0; --i) {
+    EXPECT_EQ(s.top(), i);
+    s.pop();
+  }
+
+  EXPECT_TRUE(s.empty());
+}
 
 TEST(StackTest, int_test_ok) {
   stack<int> data;
@@ -45,6 +162,21 @@ TEST(StackTest, char_test_ok) {
   EXPECT_TRUE(data.empty());
 }
 
+TEST(StackTest, float_test_ok) {
+  stack<float> data;
+  data.push(28.44f);
+  data.push(23.09f);
+  data.push(123.78f);
+  EXPECT_EQ(data.size(), 3);
+  EXPECT_FLOAT_EQ(data.top(), 123.78f);
+  data.pop();
+  EXPECT_FLOAT_EQ(data.top(), 23.09f);
+  data.pop();
+  EXPECT_FLOAT_EQ(data.top(), 28.44f);
+  data.pop();
+  EXPECT_TRUE(data.empty());
+}
+
 TEST(StackTest, int_swap_test) {
   stack<int> data;
   data.push(1);
@@ -66,6 +198,42 @@ TEST(StackTest, int_swap_test) {
 
   EXPECT_EQ(data2.size(), 2);
   EXPECT_EQ(data2.top(), 2);
+}
+
+TEST(StackTest, float_swap_test) {
+  stack<float> data;
+  data.push(456.907f);
+  data.push(24.66f);
+  EXPECT_EQ(data.size(), 2);
+  EXPECT_EQ(data.top(), 24.66f);
+
+  stack<float> data2;
+  data2.push(1.123);
+  data2.push(2.234);
+  data2.push(3.345);
+  EXPECT_EQ(data2.size(), 3);
+  EXPECT_EQ(data2.top(), 3.345f);
+
+  data.swap(data2);
+
+  EXPECT_EQ(data.size(), 3);
+  EXPECT_EQ(data.top(), 3.345f);
+
+  EXPECT_EQ(data2.size(), 2);
+  EXPECT_EQ(data2.top(), 24.66f);
+}
+
+TEST(StackTest, EmplaceStringTest) {
+  stack<std::string> s;
+
+  s.emplace("Hello world");
+  s.emplace(3, 'X');
+
+  EXPECT_EQ(s.size(), 2);
+  EXPECT_EQ(s.top(), "XXX");
+  s.pop();
+
+  EXPECT_EQ(s.top(), "Hello world");
 }
 
 TEST(StackTest, char_swap_test) {
