@@ -20,7 +20,7 @@ clean:
 	rm -rf $(BUILD_DIR)
 
 clang-format:
-	cd ../materials/linters/ && clang-format --verbose -i ../../src/*.cpp ../../src/include/*.h ../../src/include/**/*
+	cd ../materials/linters/ && clang-format --verbose -i ../../src/*.cc ../../src/include/*.h ../../src/include/**/*
 
 memleak:
 	cmake -S . -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=OFF
