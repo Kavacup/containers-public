@@ -697,7 +697,7 @@ TEST(QueueTest, LargeDataset) {
   EXPECT_EQ(q.back(), count - 1);
 }
 
-TEST(SetTest, test_ok) {
+TEST(SetTest, int_test_ok) {
   Set<int> s = {5, 3, 7, 2};
   s.insert(4);
   s.insert(6);
@@ -719,6 +719,194 @@ TEST(SetTest, test_ok) {
     actual.push_back(*it);
   }
   EXPECT_EQ(actual, expected);
+}
+
+TEST(SetTest, char_test_ok) {
+  Set<char> s = {'a', 'b', 'c', 'd'};
+  s.insert('f');
+  s.insert('e');
+
+  EXPECT_EQ(s.size(), 6);
+
+  EXPECT_TRUE(s.contains('a'));
+  EXPECT_TRUE(s.contains('b'));
+  EXPECT_TRUE(s.contains('c'));
+  EXPECT_TRUE(s.contains('d'));
+  EXPECT_TRUE(s.contains('e'));
+  EXPECT_TRUE(s.contains('f'));
+
+  EXPECT_FALSE(s.contains('k'));
+
+  std::vector<int> expected = {'a', 'b', 'c', 'd', 'e', 'f'};
+  std::vector<int> actual;
+  for (auto it = s.begin(); it != s.end(); ++it) {
+    actual.push_back(*it);
+  }
+  EXPECT_EQ(actual, expected);
+}
+
+TEST(SetTest, float_test_ok) {
+  Set<float> s = {1.22, 77.45, 34.564, 0.28};
+  s.insert(-1.89);
+  s.insert(44.8);
+
+  EXPECT_EQ(s.size(), 6);
+
+  EXPECT_TRUE(s.contains(1.22));
+  EXPECT_TRUE(s.contains(77.45));
+  EXPECT_TRUE(s.contains(34.564));
+  EXPECT_TRUE(s.contains(0.28));
+  EXPECT_TRUE(s.contains(-1.89));
+  EXPECT_TRUE(s.contains(44.8));
+
+  EXPECT_FALSE(s.contains(1000.1));
+
+  std::vector<float> expected = {-1.89, 0.28, 1.22, 34.564, 44.8, 77.45};
+  std::vector<float> actual;
+  for (auto it = s.begin(); it != s.end(); ++it) {
+    actual.push_back(*it);
+  }
+  EXPECT_EQ(actual, expected);
+}
+
+TEST(SetTest, DefaultConstructor) {
+  Set<int> s;
+  EXPECT_TRUE(s.empty());
+  EXPECT_EQ(s.size(), 0);
+}
+
+TEST(SetTest, InitializerListConstructor) {
+  Set<int> s = {5, 3, 7, 2};
+  EXPECT_EQ(s.size(), 4);
+  EXPECT_TRUE(s.contains(2));
+  EXPECT_TRUE(s.contains(3));
+  EXPECT_TRUE(s.contains(5));
+  EXPECT_TRUE(s.contains(7));
+}
+
+TEST(SetTest, CopyConstructor) {
+  Set<int> s1 = {1, 2, 3};
+  Set<int> s2(s1);
+  EXPECT_EQ(s1.size(), s2.size());
+  EXPECT_TRUE(s2.contains(1));
+  EXPECT_TRUE(s2.contains(2));
+  EXPECT_TRUE(s2.contains(3));
+}
+
+TEST(SetTest, MoveConstructor) {
+  Set<int> s1 = {1, 2, 3};
+  Set<int> s2(std::move(s1));
+  EXPECT_EQ(s2.size(), 3);
+  EXPECT_TRUE(s1.empty());
+}
+
+TEST(SetTest, CopyAssignment) {
+  Set<int> s1 = {1, 2, 3};
+  Set<int> s2;
+  s2 = s1;
+  EXPECT_EQ(s1.size(), s2.size());
+  EXPECT_TRUE(s2.contains(1));
+  EXPECT_TRUE(s2.contains(2));
+  EXPECT_TRUE(s2.contains(3));
+}
+
+TEST(SetTest, MoveAssignment) {
+  Set<int> s1 = {1, 2, 3};
+  Set<int> s2;
+  s2 = std::move(s1);
+  EXPECT_EQ(s2.size(), 3);
+  EXPECT_TRUE(s1.empty());
+}
+
+TEST(SetTest, InsertDuplicate) {
+  Set<int> s = {1, 2, 3};
+  auto [it, inserted] = s.insert(2);
+  EXPECT_FALSE(inserted);
+  EXPECT_EQ(*it, 2);
+  EXPECT_EQ(s.size(), 3);
+}
+
+TEST(SetTest, InsertNewElement) {
+  Set<int> s = {1, 2, 3};
+  auto [it, inserted] = s.insert(4);
+  EXPECT_TRUE(inserted);
+  EXPECT_EQ(*it, 4);
+  EXPECT_EQ(s.size(), 4);
+}
+
+TEST(SetTest, Clear) {
+  Set<int> s = {1, 2, 3};
+  s.clear();
+  EXPECT_TRUE(s.empty());
+  EXPECT_EQ(s.size(), 0);
+}
+
+TEST(SetTest, IteratorBeginEnd) {
+  Set<int> s = {1, 2, 3};
+  auto it = s.begin();
+  EXPECT_EQ(*it, 1);
+  ++it;
+  EXPECT_EQ(*it, 2);
+  ++it;
+  EXPECT_EQ(*it, 3);
+  ++it;
+  EXPECT_EQ(it, s.end());
+}
+
+TEST(SetTest, ConstIterator) {
+  const Set<int> s = {1, 2, 3};
+  auto it = s.begin();
+  EXPECT_EQ(*it, 1);
+  ++it;
+  EXPECT_EQ(*it, 2);
+}
+
+TEST(SetTest, LargeSet) {
+  Set<int> s;
+  const int count = 1000;
+  for (int i = 0; i < count; ++i) {
+    s.insert(i);
+  }
+  EXPECT_EQ(s.size(), count);
+  for (int i = 0; i < count; ++i) {
+    EXPECT_TRUE(s.contains(i));
+  }
+}
+
+TEST(SetTest, StringType) {
+  Set<std::string> s = {"apple", "banana", "cherry"};
+  s.insert("date");
+  EXPECT_EQ(s.size(), 4);
+  EXPECT_TRUE(s.contains("banana"));
+  EXPECT_FALSE(s.contains("grape"));
+}
+
+TEST(SetTest, SingleElementSet) {
+  Set<int> s = {42};
+  EXPECT_EQ(s.size(), 1);
+  EXPECT_EQ(*s.begin(), 42);
+  s.erase(s.begin());
+  EXPECT_TRUE(s.empty());
+}
+
+TEST(SetTest, InsertPerformance) {
+  Set<int> s;
+  const int count = 10000;
+  for (int i = 0; i < count; ++i) {
+    s.insert(i);
+  }
+  EXPECT_EQ(s.size(), count);
+}
+
+TEST(SetTest, FindPerformance) {
+  Set<int> s;
+  const int count = 10000;
+  for (int i = 0; i < count; ++i) {
+    s.insert(i);
+  }
+  for (int i = 0; i < count; ++i) {
+    EXPECT_TRUE(s.contains(i));
+  }
 }
 
 TEST(ListTest, InsertManyBack) {
