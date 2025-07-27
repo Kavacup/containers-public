@@ -17,7 +17,7 @@ enable_testing()
 
 set(test_executable ${PROJECT_NAME}_test)
 
-file(GLOB_RECURSE TEST_SOURCES s21_test.cpp)
+file(GLOB_RECURSE TEST_SOURCES s21_test*.cc)
 
 add_compile_options(-Wall -Werror -Wextra -Wpedantic)
 
