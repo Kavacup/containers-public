@@ -391,48 +391,48 @@ TEST(VectorTest, Swap) {
   EXPECT_EQ(v2.size(), 3);
 }
 
-// Добавить в namespace s21::test
+// Добавить в namespace test
 
 TEST(ListTest, DefaultConstructor) {
-  s21::list<int> l;
+  list<int> l;
   EXPECT_TRUE(l.empty());
   EXPECT_EQ(l.size(), 0);
 }
 
 TEST(ListTest, InitializerListConstructor) {
-  s21::list<int> l{1, 2, 3, 4, 5};
+  list<int> l{1, 2, 3, 4, 5};
   EXPECT_EQ(l.size(), 5);
   EXPECT_EQ(l.front(), 1);
   EXPECT_EQ(l.back(), 5);
 }
 
 TEST(ListTest, CopyConstructor) {
-  s21::list<int> orig{1, 2, 3};
-  s21::list<int> copy(orig);
+  list<int> orig{1, 2, 3};
+  list<int> copy(orig);
   EXPECT_EQ(copy.size(), 3);
   EXPECT_EQ(copy.front(), 1);
   EXPECT_EQ(copy.back(), 3);
 }
 
 TEST(ListTest, MoveConstructor) {
-  s21::list<int> orig{1, 2, 3};
-  s21::list<int> moved(std::move(orig));
+  list<int> orig{1, 2, 3};
+  list<int> moved(std::move(orig));
   EXPECT_TRUE(orig.empty());
   EXPECT_EQ(moved.size(), 3);
   EXPECT_EQ(moved.front(), 1);
 }
 
 TEST(ListTest, CopyAssignment) {
-  s21::list<int> orig{1, 2, 3};
-  s21::list<int> copy;
+  list<int> orig{1, 2, 3};
+  list<int> copy;
   copy = orig;
   EXPECT_EQ(copy.size(), 3);
   EXPECT_EQ(copy.back(), 3);
 }
 
 TEST(ListTest, MoveAssignment) {
-  s21::list<int> orig{1, 2, 3};
-  s21::list<int> moved;
+  list<int> orig{1, 2, 3};
+  list<int> moved;
   moved = std::move(orig);
   EXPECT_TRUE(orig.empty());
   EXPECT_EQ(moved.size(), 3);
@@ -440,19 +440,19 @@ TEST(ListTest, MoveAssignment) {
 }
 
 TEST(ListTest, FrontBackAccess) {
-  s21::list<std::string> l{"first", "middle", "last"};
+  list<std::string> l{"first", "middle", "last"};
   EXPECT_EQ(l.front(), "first");
   EXPECT_EQ(l.back(), "last");
 }
 
 TEST(ListTest, EmptyListAccessThrows) {
-  s21::list<int> l;
+  list<int> l;
   EXPECT_THROW(l.front(), std::out_of_range);
   EXPECT_THROW(l.back(), std::out_of_range);
 }
 
 TEST(ListTest, PushBack) {
-  s21::list<int> l;
+  list<int> l;
   l.push_back(1);
   l.push_back(2);
   EXPECT_EQ(l.size(), 2);
@@ -460,7 +460,7 @@ TEST(ListTest, PushBack) {
 }
 
 TEST(ListTest, PushFront) {
-  s21::list<int> l;
+  list<int> l;
   l.push_front(1);
   l.push_front(2);
   EXPECT_EQ(l.size(), 2);
@@ -468,21 +468,21 @@ TEST(ListTest, PushFront) {
 }
 
 TEST(ListTest, PopBack) {
-  s21::list<int> l{1, 2, 3};
+  list<int> l{1, 2, 3};
   l.pop_back();
   EXPECT_EQ(l.size(), 2);
   EXPECT_EQ(l.back(), 2);
 }
 
 TEST(ListTest, PopFront) {
-  s21::list<int> l{1, 2, 3};
+  list<int> l{1, 2, 3};
   l.pop_front();
   EXPECT_EQ(l.size(), 2);
   EXPECT_EQ(l.front(), 2);
 }
 
 TEST(ListTest, InsertMiddle) {
-  s21::list<int> l{1, 3};
+  list<int> l{1, 3};
   auto it = ++l.begin();
   auto res = l.insert(it, 2);
   EXPECT_EQ(*res, 2);
@@ -495,21 +495,21 @@ TEST(ListTest, InsertMiddle) {
 }
 
 TEST(ListTest, InsertFront) {
-  s21::list<int> l{2, 3};
+  list<int> l{2, 3};
   auto res = l.insert(l.begin(), 1);
   EXPECT_EQ(*res, 1);
   EXPECT_EQ(l.front(), 1);
 }
 
 TEST(ListTest, InsertBack) {
-  s21::list<int> l{1, 2};
+  list<int> l{1, 2};
   auto res = l.insert(l.end(), 3);
   EXPECT_EQ(*res, 3);
   EXPECT_EQ(l.back(), 3);
 }
 
 TEST(ListTest, EraseMiddle) {
-  s21::list<int> l{1, 2, 3};
+  list<int> l{1, 2, 3};
   auto it = ++l.begin();
   l.erase(it);
   EXPECT_EQ(l.size(), 2);
@@ -518,21 +518,21 @@ TEST(ListTest, EraseMiddle) {
 }
 
 TEST(ListTest, EraseFront) {
-  s21::list<int> l{1, 2, 3};
+  list<int> l{1, 2, 3};
   l.erase(l.begin());
   EXPECT_EQ(l.size(), 2);
   EXPECT_EQ(l.front(), 2);
 }
 
 TEST(ListTest, Clear) {
-  s21::list<int> l{1, 2, 3};
+  list<int> l{1, 2, 3};
   l.clear();
   EXPECT_TRUE(l.empty());
   EXPECT_EQ(l.size(), 0);
 }
 
 TEST(ListTest, InsertMany) {
-  s21::list<int> l{1, 5};
+  list<int> l{1, 5};
   auto it = ++l.begin();
   auto res = l.insert_many(it, 2, 3, 4);
   EXPECT_EQ(*res, 2);
@@ -547,7 +547,7 @@ TEST(ListTest, InsertMany) {
 }
 /*
 TEST(ListTest, InsertManyFront) {
-    s21::list<int> l;
+    list<int> l;
     l.insert_many_front(3, 2, 1);
     EXPECT_EQ(l.size(), 3);
     EXPECT_EQ(l.front(), 1);
@@ -555,45 +555,45 @@ TEST(ListTest, InsertManyFront) {
 }
 */
 TEST(QueueTest, DefaultConstructor) {
-  s21::queue<int> q;
+  queue<int> q;
   EXPECT_TRUE(q.empty());
   EXPECT_EQ(q.size(), 0);
 }
 
 TEST(QueueTest, InitializerListConstructor) {
-  s21::queue<int> q{1, 2, 3, 4, 5};
+  queue<int> q{1, 2, 3, 4, 5};
   EXPECT_EQ(q.size(), 5);
   EXPECT_EQ(q.front(), 1);
   EXPECT_EQ(q.back(), 5);
 }
 
 TEST(QueueTest, CopyConstructor) {
-  s21::queue<int> orig{1, 2, 3};
-  s21::queue<int> copy(orig);
+  queue<int> orig{1, 2, 3};
+  queue<int> copy(orig);
   EXPECT_EQ(copy.size(), 3);
   EXPECT_EQ(copy.front(), 1);
   EXPECT_EQ(copy.back(), 3);
 }
 
 TEST(QueueTest, MoveConstructor) {
-  s21::queue<int> orig{1, 2, 3};
-  s21::queue<int> moved(std::move(orig));
+  queue<int> orig{1, 2, 3};
+  queue<int> moved(std::move(orig));
   EXPECT_TRUE(orig.empty());
   EXPECT_EQ(moved.size(), 3);
   EXPECT_EQ(moved.front(), 1);
 }
 
 TEST(QueueTest, CopyAssignment) {
-  s21::queue<int> orig{1, 2, 3};
-  s21::queue<int> copy;
+  queue<int> orig{1, 2, 3};
+  queue<int> copy;
   copy = orig;
   EXPECT_EQ(copy.size(), 3);
   EXPECT_EQ(copy.back(), 3);
 }
 
 TEST(QueueTest, MoveAssignment) {
-  s21::queue<int> orig{1, 2, 3};
-  s21::queue<int> moved;
+  queue<int> orig{1, 2, 3};
+  queue<int> moved;
   moved = std::move(orig);
   EXPECT_TRUE(orig.empty());
   EXPECT_EQ(moved.size(), 3);
@@ -601,19 +601,19 @@ TEST(QueueTest, MoveAssignment) {
 }
 
 TEST(QueueTest, FrontBackAccess) {
-  s21::queue<std::string> q{"first", "second", "third"};
+  queue<std::string> q{"first", "second", "third"};
   EXPECT_EQ(q.front(), "first");
   EXPECT_EQ(q.back(), "third");
 }
 
 TEST(QueueTest, EmptyQueueAccessThrows) {
-  s21::queue<int> q;
+  queue<int> q;
   EXPECT_THROW(q.front(), std::out_of_range);
   EXPECT_THROW(q.back(), std::out_of_range);
 }
 
 TEST(QueueTest, Push) {
-  s21::queue<int> q;
+  queue<int> q;
   q.push(1);
   q.push(2);
   EXPECT_EQ(q.size(), 2);
@@ -621,7 +621,7 @@ TEST(QueueTest, Push) {
 }
 
 TEST(QueueTest, Pop) {
-  s21::queue<int> q;
+  queue<int> q;
   q.push(1);
   q.push(2);
   q.pop();
@@ -630,13 +630,13 @@ TEST(QueueTest, Pop) {
 }
 
 TEST(QueueTest, PopEmptyThrows) {
-  s21::queue<int> q;
+  queue<int> q;
   EXPECT_THROW(q.pop(), std::out_of_range);
 }
 
 TEST(QueueTest, Swap) {
-  s21::queue<int> q1{1, 2, 3};
-  s21::queue<int> q2{4, 5};
+  queue<int> q1{1, 2, 3};
+  queue<int> q2{4, 5};
   q1.swap(q2);
 
   EXPECT_EQ(q1.size(), 2);
@@ -649,7 +649,7 @@ TEST(QueueTest, Swap) {
 }
 
 TEST(QueueTest, Size) {
-  s21::queue<int> q;
+  queue<int> q;
   for (int i = 0; i < 10; ++i) q.push(i);
   EXPECT_EQ(q.size(), 10);
   for (int i = 0; i < 5; ++i) q.pop();
@@ -657,7 +657,7 @@ TEST(QueueTest, Size) {
 }
 
 TEST(QueueTest, Empty) {
-  s21::queue<int> q;
+  queue<int> q;
   EXPECT_TRUE(q.empty());
   q.push(1);
   EXPECT_FALSE(q.empty());
@@ -666,7 +666,7 @@ TEST(QueueTest, Empty) {
 }
 
 TEST(QueueTest, InsertManyBack) {
-  s21::queue<int> q;
+  queue<int> q;
   q.insert_many_back(1, 2, 3);
   EXPECT_EQ(q.size(), 3);
   EXPECT_EQ(q.front(), 1);
@@ -674,7 +674,7 @@ TEST(QueueTest, InsertManyBack) {
 }
 
 TEST(QueueTest, InsertManyBackMixedTypes) {
-  s21::queue<std::string> q;
+  queue<std::string> q;
   q.insert_many_back("hello", "world", "!");
   EXPECT_EQ(q.size(), 3);
   EXPECT_EQ(q.front(), "hello");
@@ -682,14 +682,14 @@ TEST(QueueTest, InsertManyBackMixedTypes) {
 }
 
 TEST(QueueTest, InsertManyBackEmpty) {
-  s21::queue<int> q{1, 2, 3};
+  queue<int> q{1, 2, 3};
   q.insert_many_back();  // No arguments
   EXPECT_EQ(q.size(), 3);
   EXPECT_EQ(q.front(), 1);
 }
 
 TEST(QueueTest, LargeDataset) {
-  s21::queue<int> q;
+  queue<int> q;
   const int count = 1000;
   for (int i = 0; i < count; ++i) q.push(i);
   EXPECT_EQ(q.size(), count);
@@ -697,8 +697,32 @@ TEST(QueueTest, LargeDataset) {
   EXPECT_EQ(q.back(), count - 1);
 }
 
+TEST(SetTest, test_ok) {
+  Set<int> s = {5, 3, 7, 2};
+  s.insert(4);
+  s.insert(6);
+
+  EXPECT_EQ(s.size(), 6);
+
+  EXPECT_TRUE(s.contains(2));
+  EXPECT_TRUE(s.contains(3));
+  EXPECT_TRUE(s.contains(4));
+  EXPECT_TRUE(s.contains(5));
+  EXPECT_TRUE(s.contains(6));
+  EXPECT_TRUE(s.contains(7));
+
+  EXPECT_FALSE(s.contains(10));
+
+  std::vector<int> expected = {2, 3, 4, 5, 6, 7};
+  std::vector<int> actual;
+  for (auto it = s.begin(); it != s.end(); ++it) {
+    actual.push_back(*it);
+  }
+  EXPECT_EQ(actual, expected);
+}
+
 TEST(ListTest, InsertManyBack) {
-  s21::list<int> l;
+  list<int> l;
   l.insert_many_back(1, 2, 3);
   EXPECT_EQ(l.size(), 3);
   EXPECT_EQ(l.front(), 1);
@@ -2901,8 +2925,7 @@ TEST(MapTest, MoveAssingMap) {
   EXPECT_EQ(m.size(), 0);
 }
 
-void map_random_test_insert(s21::map<int, int> &s21_map,
-                            std::map<int, int> &std_map,
+void map_random_test_insert(map<int, int> &s21_map, std::map<int, int> &std_map,
                             std::vector<std::pair<int, int>> &inserted, int key,
                             int value) {
   auto [it1, inserted1] = s21_map.insert({key, value});
@@ -2912,7 +2935,7 @@ void map_random_test_insert(s21::map<int, int> &s21_map,
 }
 
 void map_random_test_insert_or_assign(
-    s21::map<int, int> &s21_map, std::map<int, int> &std_map,
+    map<int, int> &s21_map, std::map<int, int> &std_map,
     std::vector<std::pair<int, int>> &inserted, int key, int value) {
   auto [it1, inserted1] = s21_map.insert_or_assign(key, value);
   auto [it2, inserted2] = std_map.insert_or_assign(key, value);
@@ -2926,7 +2949,7 @@ void map_random_test_insert_or_assign(
   }
 }
 
-void map_random_test_op_brackets(s21::map<int, int> &s21_map,
+void map_random_test_op_brackets(map<int, int> &s21_map,
                                  std::map<int, int> &std_map,
                                  std::vector<std::pair<int, int>> &inserted,
                                  int key, int value) {
@@ -2944,8 +2967,8 @@ void map_random_test_op_brackets(s21::map<int, int> &s21_map,
   }
 }
 
-void map_random_test_at(s21::map<int, int> &s21_map,
-                        std::map<int, int> &std_map, int key) {
+void map_random_test_at(map<int, int> &s21_map, std::map<int, int> &std_map,
+                        int key) {
   if (std_map.count(key)) {
     EXPECT_NO_THROW({
       int v1 = s21_map.at(key);
@@ -2957,13 +2980,12 @@ void map_random_test_at(s21::map<int, int> &s21_map,
   }
 }
 
-void map_random_test_size(s21::map<int, int> &s21_map,
-                          std::map<int, int> &std_map) {
+void map_random_test_size(map<int, int> &s21_map, std::map<int, int> &std_map) {
   EXPECT_EQ(s21_map.size(), std_map.size());
   EXPECT_EQ(s21_map.empty(), std_map.empty());
 }
 
-void map_random_test_iterator(s21::map<int, int> &s21_map,
+void map_random_test_iterator(map<int, int> &s21_map,
                               std::map<int, int> &std_map) {
   auto it1 = s21_map.begin();
   auto it2 = std_map.begin();
@@ -2976,8 +2998,7 @@ void map_random_test_iterator(s21::map<int, int> &s21_map,
   EXPECT_EQ(it1 == s21_map.end(), it2 == std_map.end());
 }
 
-void map_random_test_erase(s21::map<int, int> &s21_map,
-                           std::map<int, int> &std_map,
+void map_random_test_erase(map<int, int> &s21_map, std::map<int, int> &std_map,
                            std::vector<std::pair<int, int>> &inserted,
                            int key) {
   auto it1 = s21_map.find(key);
@@ -2991,7 +3012,7 @@ void map_random_test_erase(s21::map<int, int> &s21_map,
   }
 }
 
-void map_random_test_final_checks(s21::map<int, int> &s21_map,
+void map_random_test_final_checks(map<int, int> &s21_map,
                                   std::map<int, int> &std_map) {
   for (const auto &[key, val] : std_map) {
     EXPECT_TRUE(s21_map.contains(key));
@@ -3012,7 +3033,7 @@ void map_random_test_final_checks(s21::map<int, int> &s21_map,
 TEST(MapTest, RandomizedStressTest) {
   constexpr int kNumOperations = 100;
   constexpr int kKeyRange = 100;
-  s21::map<int, int> s21_map;
+  map<int, int> s21_map;
   std::map<int, int> std_map;
   std::vector<std::pair<int, int>> inserted;
   std::mt19937 rng(42);
