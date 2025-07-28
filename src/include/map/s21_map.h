@@ -5,6 +5,7 @@
 #include <initializer_list>
 
 #include "../rbtree/rbtree.h"
+#include "../vector/s21_vector.h"
 
 namespace s21 {
 
@@ -182,6 +183,18 @@ class map {
    */
   std::pair<iterator, bool> insert_or_assign(const Key& key, const T& obj);
   /**
+   * Inserts new elements into the container
+   *
+   * @param args elements to insert
+   *
+   * @returns A vector of pairs, where the first element is an iterator to the
+   * inserted element (or to the element that prevented the insertion) and the
+   * second element is a bool value set to true if and only if the insertion
+   * took place
+   */
+  template <typename... Args>
+  s21::vector<std::pair<iterator, bool>> insert_many(Args&&... args);
+  /**
    * Removes the element at pos
    *
    * @param pos iterator to the element to remove
@@ -240,6 +253,7 @@ class map {
  public:
   class MapIterator {
    public:
+    MapIterator();
     MapIterator(const map<Key, T>& map, bool isSet);
     MapIterator(const map<Key, T>::MapIterator& it);
 
@@ -262,6 +276,7 @@ class map {
 
   class MapConstIterator {
    public:
+    MapConstIterator();
     MapConstIterator(const map<Key, T>& map, bool isSet);
     MapConstIterator(const map<Key, T>::MapConstIterator& it);
 

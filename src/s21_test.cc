@@ -3260,5 +3260,29 @@ TEST(MapTest, RandomizedStressTest) {
   }
 }
 
+TEST(MapTest, InsertMany) {
+  s21::map<int, int> s21_map;
+  s21_map.insert(7, 2);
+  auto result = s21_map.insert_many(std::pair(1, 2), std::make_pair(3, 4),
+                                    std::make_pair(5, 6), std::make_pair(7, 8),
+                                    std::pair(9, 10));
+  EXPECT_EQ(result.size(), 5);
+  EXPECT_EQ((*(result[0].first)).first, 1);
+  EXPECT_EQ((*(result[0].first)).second, 2);
+  EXPECT_EQ(result[0].second, true);
+  EXPECT_EQ((*(result[1].first)).first, 3);
+  EXPECT_EQ((*(result[1].first)).second, 4);
+  EXPECT_EQ(result[1].second, true);
+  EXPECT_EQ((*(result[2].first)).first, 5);
+  EXPECT_EQ((*(result[2].first)).second, 6);
+  EXPECT_EQ(result[2].second, true);
+  EXPECT_EQ((*(result[3].first)).first, 7);
+  EXPECT_EQ((*(result[3].first)).second, 2);
+  EXPECT_EQ(result[3].second, false);
+  EXPECT_EQ((*(result[4].first)).first, 9);
+  EXPECT_EQ((*(result[4].first)).second, 10);
+  EXPECT_EQ(result[4].second, true);
+}
+
 }  // namespace test
 }  // namespace s21

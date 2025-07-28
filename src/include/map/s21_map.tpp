@@ -186,6 +186,9 @@ typename map<Key, T>::const_iterator map<Key, T>::find(const Key& key) const {
 }
 
 template <typename Key, typename T>
+map<Key, T>::MapIterator::MapIterator() = default;
+
+template <typename Key, typename T>
 map<Key, T>::MapIterator::MapIterator(const map<Key, T>& map, bool isSet) {
   isSet_ = isSet;
   if (isSet) {
@@ -292,6 +295,9 @@ typename map<Key, T>::value_type map<Key, T>::MapIterator::operator*() const {
   auto value = *it_;
   return std::make_pair(key, value);
 }
+
+template <typename Key, typename T>
+map<Key, T>::MapConstIterator::MapConstIterator() = default;
 
 template <typename Key, typename T>
 map<Key, T>::MapConstIterator::MapConstIterator(const map<Key, T>& map,
@@ -403,6 +409,19 @@ map<Key, T>::MapConstIterator::operator*() const {
   auto key = it_.key();
   auto value = *it_;
   return std::make_pair(key, value);  // const_cast?
+}
+
+template <typename Key, typename T>
+template <typename... Args>
+s21::vector<std::pair<typename map<Key, T>::iterator, bool>>
+map<Key, T>::insert_many(Args&&... args) {
+  s21::vector<std::pair<iterator, bool>> result;
+  for (auto& arg : {args...}) {
+    bool added = tree_.add(arg.first, arg.second);
+    iterator it = find(arg.first);
+    result.push_back(std::make_pair(it, added));
+  }
+  return result;
 }
 
 }  // namespace s21
