@@ -15,10 +15,40 @@ class multiset {
   using const_reference = const value_type&;
   using size_type = size_t;
 
-  class iterator;
+  struct Node {
+    value_type value;
+    Node* left;
+    Node* right;
+    Node* parent;
+    bool is_red;
+
+    Node(const value_type& val = value_type(), Node* p = nullptr,
+         bool red = true)
+        : value(val), left(nullptr), right(nullptr), parent(p), is_red(red) {}
+  };
+
+  class iterator {
+   public:
+    iterator() : current_(nullptr), nil_(nullptr) {}
+    iterator(Node* node, Node* nil) : current_(node), nil_(nil) {}
+    
+    reference operator*() const;
+    iterator& operator++();
+    iterator operator++(int);
+    iterator& operator--();
+    iterator operator--(int);
+    bool operator==(const iterator& other) const;
+    bool operator!=(const iterator& other) const;
+
+    Node* node() const { return current_; }
+
+   private:
+    Node* current_;
+    Node* nil_;
+  };
 
   multiset();
-  explicit multiset(std::initializer_list<value_type> const& items);
+  multiset(std::initializer_list<value_type> const& items);
   multiset(const multiset& other);
   multiset(multiset&& other) noexcept;
   ~multiset();
@@ -45,25 +75,12 @@ class multiset {
   std::pair<iterator, iterator> equal_range(const Key& key) const;
   iterator lower_bound(const Key& key) const;
   iterator upper_bound(const Key& key) const;
-
   template <typename... Args>
   std::vector<std::pair<iterator, bool>> insert_many(Args&&... args);
 
- private:
-  struct Node {
-    value_type value;
-    Node* left;
-    Node* right;
-    Node* parent;
-    bool is_red;
-
-    Node(const value_type& val = value_type(), Node* p = nullptr,
-         bool red = true)
-        : value(val), left(nullptr), right(nullptr), parent(p), is_red(red) {}
-  };
-
+private:
+  Node* nil;  // Объявляем первым
   Node* root;
-  Node* nil;
   size_type size_;
 
   void left_rotate(Node* x);
@@ -75,25 +92,6 @@ class multiset {
   Node* maximum(Node* node) const;
   void clear_tree(Node* node);
   Node* copy_tree(Node* node, Node* parent);
-};
-
-template <typename Key>
-class multiset<Key>::iterator {
- public:
-  iterator() : current_(nullptr), nil_(nullptr) {}
-  iterator(Node* node, Node* nil) : current_(node), nil_(nil) {}
-
-  reference operator*() const;
-  iterator& operator++();
-  iterator operator++(int);
-  iterator& operator--();
-  iterator operator--(int);
-  bool operator==(const iterator& other) const;
-  bool operator!=(const iterator& other) const;
-
- private:
-  Node* current_;
-  Node* nil_;
 };
 
 }  // namespace s21

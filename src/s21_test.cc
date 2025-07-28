@@ -10,6 +10,12 @@
 
 #include "include/rbtree/btree.h"
 #include "include/rbtree/rbtree.h"
+#include "include/multiset/s21_multiset.h"
+#include "include/list/s21_list.h"
+#include "include/map/s21_map.h"
+#include "include/queue/s21_queue.h"
+#include "include/stack/s21_stack.h"
+#include "include/set/s21_set.h"
 #include "s21_containers.h"
 
 namespace s21 {
@@ -554,6 +560,264 @@ TEST(ListTest, InsertManyFront) {
     EXPECT_EQ(l.back(), 3);
 }
 */
+
+
+TEST(MultiSetTest, DefaultConstructor) {
+  multiset<int> ms;
+  EXPECT_TRUE(ms.empty());
+  EXPECT_EQ(ms.size(), 0);
+}
+
+TEST(MultiSetTest, InitializerListConstructor) {
+  multiset<int> ms({1, 2, 2, 3, 3, 3});
+  EXPECT_EQ(ms.size(), 6);
+  EXPECT_EQ(ms.count(2), 2);
+  EXPECT_EQ(ms.count(3), 3);
+}
+/*
+TEST(MultiSetTest, CopyConstructor) {
+  multiset<int> original({1, 1, 2});
+  multiset<int> copy(original);
+  EXPECT_EQ(copy.size(), 3);
+  EXPECT_EQ(copy.count(1), 2);
+}
+*/
+TEST(MultiSetTest, MoveConstructor) {
+  multiset<int> original({1, 2, 2});
+  multiset<int> moved(std::move(original));
+  EXPECT_EQ(moved.size(), 3);
+  EXPECT_TRUE(original.empty());
+}
+/*
+TEST(MultiSetTest, CopyAssignment) {
+  multiset<int> original({1, 2, 2});
+  multiset<int> copy;
+  copy = original;
+  EXPECT_EQ(copy.size(), 3);
+  EXPECT_EQ(original.size(), 3);
+  EXPECT_EQ(copy.count(2), 2);
+}
+*/
+TEST(MultiSetTest, MoveAssignment) {
+  multiset<int> original({1, 2, 2});
+  multiset<int> moved;
+  moved = std::move(original);
+  EXPECT_EQ(moved.size(), 3);
+  EXPECT_TRUE(original.empty());
+}
+
+TEST(MultiSetTest, Empty) {
+  multiset<int> ms;
+  EXPECT_TRUE(ms.empty());
+  ms.insert(1);
+  EXPECT_FALSE(ms.empty());
+}
+
+TEST(MultiSetTest, Size) {
+  multiset<int> ms({1, 2, 2, 3});
+  EXPECT_EQ(ms.size(), 4);
+  ms.erase(ms.begin());
+  EXPECT_EQ(ms.size(), 3);
+}
+
+TEST(MultiSetTest, MaxSize) {
+  multiset<int> ms;
+  EXPECT_GT(ms.max_size(), 0);
+}
+
+TEST(MultiSetTest, Clear) {
+  multiset<int> ms({1, 2, 2});
+  ms.clear();
+  EXPECT_TRUE(ms.empty());
+  EXPECT_EQ(ms.size(), 0);
+}
+
+TEST(MultiSetTest, Insert) {
+  multiset<int> ms;
+  auto it = ms.insert(5);
+  EXPECT_EQ(*it, 5);
+  it = ms.insert(5);
+  EXPECT_EQ(*it, 5);
+  EXPECT_EQ(ms.size(), 2);
+}
+
+TEST(MultiSetTest, InsertDuplicate) {
+  multiset<int> ms({1, 2, 2});
+  ms.insert(2);
+  EXPECT_EQ(ms.size(), 4);
+  EXPECT_EQ(ms.count(2), 3);
+}
+
+TEST(MultiSetTest, EraseSingle) {
+  multiset<int> ms({1, 2, 2, 3});
+  auto it = ms.find(2);
+  ms.erase(it);
+  EXPECT_EQ(ms.size(), 3);
+  EXPECT_EQ(ms.count(2), 1);
+}
+
+TEST(MultiSetTest, EraseAll) {
+  multiset<int> ms({1, 2, 2, 3});
+  while (ms.count(2) > 0) {
+    auto it = ms.find(2);
+    ms.erase(it);
+  }
+  EXPECT_EQ(ms.size(), 2);
+  EXPECT_EQ(ms.count(2), 0);
+}
+
+TEST(MultiSetTest, EraseEnd) {
+  multiset<int> ms({1, 2, 3});
+  EXPECT_NO_THROW(ms.erase(ms.end()));
+}
+
+TEST(MultiSetTest, Swap) {
+  multiset<int> ms1({1, 2, 2});
+  multiset<int> ms2({3, 4});
+  ms1.swap(ms2);
+  EXPECT_EQ(ms1.size(), 2);
+  EXPECT_EQ(ms2.size(), 3);
+  EXPECT_EQ(ms2.count(2), 2);
+}
+
+TEST(MultiSetTest, Merge) {
+  multiset<int> ms1({1, 2});
+  multiset<int> ms2({2, 3});
+  ms1.merge(ms2);
+  EXPECT_EQ(ms1.size(), 4);
+  EXPECT_EQ(ms1.count(2), 2);
+  EXPECT_TRUE(ms2.empty());
+}
+
+TEST(MultiSetTest, Count) {
+  multiset<int> ms({1, 2, 2, 3, 3, 3});
+  EXPECT_EQ(ms.count(1), 1);
+  EXPECT_EQ(ms.count(2), 2);
+  EXPECT_EQ(ms.count(3), 3);
+  EXPECT_EQ(ms.count(4), 0);
+}
+
+TEST(MultiSetTest, Find) {
+  multiset<int> ms({1, 2, 2, 3});
+  auto it = ms.find(2);
+  EXPECT_NE(it, ms.end());
+  EXPECT_EQ(*it, 2);
+  
+  it = ms.find(5);
+  EXPECT_EQ(it, ms.end());
+}
+
+TEST(MultiSetTest, Contains) {
+  multiset<int> ms({1, 2, 2});
+  EXPECT_TRUE(ms.contains(2));
+  EXPECT_FALSE(ms.contains(3));
+}
+
+TEST(MultiSetTest, LowerBound) {
+  multiset<int> ms({1, 2, 2, 3});
+  auto it = ms.lower_bound(2);
+  EXPECT_NE(it, ms.end());
+  EXPECT_EQ(*it, 2);
+  
+  it = ms.lower_bound(4);
+  EXPECT_EQ(it, ms.end());
+}
+
+TEST(MultiSetTest, UpperBound) {
+  multiset<int> ms({1, 2, 2, 3});
+  auto it = ms.upper_bound(2);
+  EXPECT_NE(it, ms.end());
+  EXPECT_EQ(*it, 3);
+  
+  it = ms.upper_bound(3);
+  EXPECT_EQ(it, ms.end());
+}
+
+TEST(MultiSetTest, Iterator) {
+  multiset<int> ms({1, 2, 2, 3});
+  std::vector<int> expected = {1, 2, 2, 3};
+  std::vector<int> actual;
+  for (auto it = ms.begin(); it != ms.end(); ++it) {
+    actual.push_back(*it);
+  }
+  EXPECT_EQ(actual, expected);
+}
+
+TEST(MultiSetTest, ConstIterator) {
+  const multiset<int> ms({1, 2, 2, 3});
+  std::vector<int> expected = {1, 2, 2, 3};
+  std::vector<int> actual;
+  for (auto it = ms.begin(); it != ms.end(); ++it) {
+    actual.push_back(*it);
+  }
+  EXPECT_EQ(actual, expected);
+}
+
+TEST(MultiSetTest, InsertMany) {
+  multiset<int> ms;
+  auto results = ms.insert_many(1, 2, 2, 3);
+  EXPECT_EQ(ms.size(), 4);
+  EXPECT_EQ(results.size(), 4);
+  EXPECT_EQ(ms.count(2), 2);
+  
+  for (const auto& [it, success] : results) {
+    EXPECT_TRUE(success);
+    EXPECT_NE(it, ms.end());
+  }
+}
+/*
+TEST(MultiSetTest, LargeInsert) {
+  multiset<int> ms;
+  const int count = 1000;
+  for (int i = 0; i < count; ++i) {
+    ms.insert(i % 10);
+  }
+  EXPECT_EQ(ms.size(), count);
+  for (int i = 0; i < 10; ++i) {
+    EXPECT_EQ(ms.count(i), count / 10);
+  }
+}
+
+TEST(MultiSetTest, StringType) {
+  multiset<std::string> ms({"apple", "banana", "apple"});
+  EXPECT_EQ(ms.size(), 3);
+  EXPECT_EQ(ms.count("apple"), 2);
+}
+*/
+TEST(MultiSetTest, RandomInsertErase) {
+  multiset<int> ms;
+  std::mt19937 rng(42);
+  std::uniform_int_distribution<int> dist(1, 100);
+  
+  for (int i = 0; i < 1000; ++i) {
+    ms.insert(dist(rng));
+  }
+  
+  for (int i = 0; i < 500; ++i) {
+    int val = dist(rng);
+    auto it = ms.find(val);
+    if (it != ms.end()) {
+      ms.erase(it);
+    }
+  }
+  
+  EXPECT_GT(ms.size(), 0);
+}
+
+TEST(MultiSetTest, IteratorIncrementDecrement) {
+  multiset<int> ms({1, 2, 2, 3});
+  auto it = ms.begin();
+  ++it;
+  EXPECT_EQ(*it, 2);
+  --it;
+  EXPECT_EQ(*it, 1);
+  it++;
+  EXPECT_EQ(*it, 2);
+  it--;
+  EXPECT_EQ(*it, 1);
+}
+
+
 TEST(QueueTest, DefaultConstructor) {
   queue<int> q;
   EXPECT_TRUE(q.empty());

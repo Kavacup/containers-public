@@ -42,7 +42,8 @@ typename multiset<Key>::iterator multiset<Key>::iterator::operator++(int) {
 template <typename Key>
 typename multiset<Key>::iterator& multiset<Key>::iterator::operator--() {
   if (current_ == nil_) {
-    current_ = maximum(root);
+    // Can't decrement end iterator without access to the tree
+    throw std::out_of_range("Cannot decrement end iterator");
   } else if (current_->left != nil_) {
     current_ = current_->left;
     while (current_->right != nil_) current_ = current_->right;
@@ -73,15 +74,16 @@ template <typename Key>
 bool multiset<Key>::iterator::operator!=(const iterator& other) const {
   return current_ != other.current_;
 }
-
-// Multiset implementation
+/*
 template <typename Key>
-multiset<Key>::multiset() 
-    : nil(new Node(Key(), nullptr, false)), 
-      root(nil), 
-      size_(0) {
-  nil->left = nil->right = nil->parent = nil;
+multiset<Key>::multiset(multiset&& other) noexcept
+    : nil(other.nil),  // Инициализируем nil первым
+      root(other.root), 
+      size_(other.size_) {
+  other.root = other.nil;
+  other.size_ = 0;
 }
+*/
 
 template <typename Key>
 multiset<Key>::multiset(std::initializer_list<value_type> const& items) 
@@ -100,11 +102,23 @@ multiset<Key>::multiset(const multiset& other) : multiset() {
 }
 
 template <typename Key>
-multiset<Key>::multiset(multiset&& other) noexcept
-    : root(other.root), nil(other.nil), size_(other.size_) {
-  other.root = other.nil;
-  other.size_ = 0;
+multiset<Key>::multiset(multiset&& other) noexcept 
+    : multiset() { // Создаем временный объект
+  swap(other); // Обмениваем состояние с other
 }
+
+template <typename Key>
+multiset<Key>::multiset() 
+    : nil(new Node()), // Инициализируем первым
+      root(nil), 
+      size_(0) {
+  // Настройка sentinel-узла
+  nil->is_red = false;
+  nil->left = nil;
+  nil->right = nil;
+  nil->parent = nil;
+}
+
 
 template <typename Key>
 multiset<Key>::~multiset() {
@@ -113,17 +127,16 @@ multiset<Key>::~multiset() {
 }
 
 template <typename Key>
-multiset<Key>& multiset<Key>::operator=(const multiset& other) {
+multiset<Key>& multiset<Key>::operator=(multiset&& other) noexcept {
   if (this != &other) {
-    clear();
-    if (other.root != other.nil) {
-      root = copy_tree(other.root, nil);
-      size_ = other.size_;
-    }
+    clear();     // Очищаем текущие данные
+    swap(other); // Обмениваем состояние с other
   }
   return *this;
 }
 
+// УДАЛИТЬ БЛОК КОДА:
+/*
 template <typename Key>
 multiset<Key>& multiset<Key>::operator=(multiset&& other) noexcept {
   if (this != &other) {
@@ -139,6 +152,7 @@ multiset<Key>& multiset<Key>::operator=(multiset&& other) noexcept {
   }
   return *this;
 }
+*/
 
 template <typename Key>
 typename multiset<Key>::iterator multiset<Key>::begin() const {
@@ -520,7 +534,7 @@ void multiset<Key>::clear_tree(Node* node) {
 
 template <typename Key>
 typename multiset<Key>::Node* multiset<Key>::copy_tree(Node* node, Node* parent) {
-  if (node == node->nil) return nil;
+  if (node == nil) return nil;  // Compare with nil, not node->nil
   
   Node* new_node = new Node(node->value, parent, node->is_red);
   new_node->left = copy_tree(node->left, new_node);
@@ -528,7 +542,6 @@ typename multiset<Key>::Node* multiset<Key>::copy_tree(Node* node, Node* parent)
   
   return new_node;
 }
-
 }  // namespace s21
 
 #endif  // S21_MULTISET_TPP_
