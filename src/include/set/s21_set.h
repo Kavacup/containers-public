@@ -57,6 +57,10 @@ class Set {
   Iterator begin() const;
   Iterator end() const;
 
+  // insert_many метод
+  template <typename... Args>
+  vector<std::pair<Iterator, bool>> insert_many(Args&&... args);
+
  private:
   Node* root_;
   size_t size_;

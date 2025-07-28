@@ -248,4 +248,14 @@ bool Set<T>::Iterator::operator==(const Iterator& other) const {
   return node_ == other.node_;
 }
 
+// insert_many метод
+template <typename T>
+template <typename... Args>
+vector<std::pair<typename Set<T>::Iterator, bool>> Set<T>::insert_many(
+    Args&&... args) {
+  vector<std::pair<Iterator, bool>> results;
+  ((void)results.push_back(insert(std::forward<Args>(args))), ...);
+  return results;
+}
+
 }  // namespace s21
