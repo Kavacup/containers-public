@@ -160,13 +160,14 @@ RBtree<K, T> &RBtree<K, T>::operator=(RBtree<K, T> &&tree) {
 
 template <typename K, typename T>
 RBtree<K, T> &RBtree<K, T>::operator=(const RBtree<K, T> &tree) {
-  if (this == &tree) return *this;
-  delete this->root_;
-  if (tree.root_)
-    this->root_ = new Node(*tree.root_);
-  else
-    this->root_ = tree.root_;
-  this->size_ = tree.size_;
+  if (this != &tree) {
+    delete this->root_;
+    if (tree.root_)
+      this->root_ = new Node(*tree.root_);
+    else
+      this->root_ = tree.root_;
+    this->size_ = tree.size_;
+  }
   return *this;
 }
 

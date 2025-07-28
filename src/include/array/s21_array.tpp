@@ -11,11 +11,9 @@ namespace s21 {
 template <typename T, size_t N>
 array<T, N>::array() = default;
 
-// TODO what if items.size() > N
 template <typename T, size_t N>
 array<T, N>::array(std::initializer_list<value_type> const& items) {
-  if (items.size() > N)
-    throw std::out_of_range("TODO what if items.size() > N");
+  if (items.size() > N) throw std::out_of_range("items.size() > N");
   for (size_t i = 0; i < items.size(); i++) {
     data_[i] = items.begin()[i];
   }
@@ -167,7 +165,6 @@ array<T, 0>::array(std::initializer_list<value_type> const& items) {
 template <typename T>
 array<T, 0>::array(const array& m) = default;
 
-// TODO what if m.size() > N
 template <typename T>
 array<T, 0>::array(array&& m) = default;
 

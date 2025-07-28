@@ -1,9 +1,10 @@
 #ifndef S21_MULTISET_TPP_
 #define S21_MULTISET_TPP_
 
-#include "s21_multiset.h"
 #include <algorithm>
 #include <limits>
+
+#include "s21_multiset.h"
 
 namespace s21 {
 
@@ -17,7 +18,7 @@ typename multiset<Key>::reference multiset<Key>::iterator::operator*() const {
 template <typename Key>
 typename multiset<Key>::iterator& multiset<Key>::iterator::operator++() {
   if (current_ == nil_) return *this;
-  
+
   if (current_->right != nil_) {
     current_ = current_->right;
     while (current_->left != nil_) current_ = current_->left;
@@ -78,7 +79,7 @@ bool multiset<Key>::iterator::operator!=(const iterator& other) const {
 template <typename Key>
 multiset<Key>::multiset(multiset&& other) noexcept
     : nil(other.nil),  // Инициализируем nil первым
-      root(other.root), 
+      root(other.root),
       size_(other.size_) {
   other.root = other.nil;
   other.size_ = 0;
@@ -86,7 +87,7 @@ multiset<Key>::multiset(multiset&& other) noexcept
 */
 
 template <typename Key>
-multiset<Key>::multiset(std::initializer_list<value_type> const& items) 
+multiset<Key>::multiset(std::initializer_list<value_type> const& items)
     : multiset() {
   for (const auto& item : items) {
     insert(item);
@@ -102,15 +103,15 @@ multiset<Key>::multiset(const multiset& other) : multiset() {
 }
 
 template <typename Key>
-multiset<Key>::multiset(multiset&& other) noexcept 
-    : multiset() { // Создаем временный объект
-  swap(other); // Обмениваем состояние с other
+multiset<Key>::multiset(multiset&& other) noexcept
+    : multiset() {  // Создаем временный объект
+  swap(other);      // Обмениваем состояние с other
 }
 
 template <typename Key>
-multiset<Key>::multiset() 
-    : nil(new Node()), // Инициализируем первым
-      root(nil), 
+multiset<Key>::multiset()
+    : nil(new Node()),  // Инициализируем первым
+      root(nil),
       size_(0) {
   // Настройка sentinel-узла
   nil->is_red = false;
@@ -118,7 +119,6 @@ multiset<Key>::multiset()
   nil->right = nil;
   nil->parent = nil;
 }
-
 
 template <typename Key>
 multiset<Key>::~multiset() {
@@ -129,8 +129,8 @@ multiset<Key>::~multiset() {
 template <typename Key>
 multiset<Key>& multiset<Key>::operator=(multiset&& other) noexcept {
   if (this != &other) {
-    clear();     // Очищаем текущие данные
-    swap(other); // Обмениваем состояние с other
+    clear();      // Очищаем текущие данные
+    swap(other);  // Обмениваем состояние с other
   }
   return *this;
 }
@@ -187,10 +187,11 @@ void multiset<Key>::clear() {
 }
 
 template <typename Key>
-typename multiset<Key>::iterator multiset<Key>::insert(const value_type& value) {
+typename multiset<Key>::iterator multiset<Key>::insert(
+    const value_type& value) {
   Node* y = nil;
   Node* x = root;
-  
+
   while (x != nil) {
     y = x;
     if (value < x->value) {
@@ -199,7 +200,7 @@ typename multiset<Key>::iterator multiset<Key>::insert(const value_type& value) 
       x = x->right;
     }
   }
-  
+
   Node* z = new Node(value, y);
   if (y == nil) {
     root = z;
@@ -208,11 +209,11 @@ typename multiset<Key>::iterator multiset<Key>::insert(const value_type& value) 
   } else {
     y->right = z;
   }
-  
+
   z->left = nil;
   z->right = nil;
   z->is_red = true;
-  
+
   insert_fixup(z);
   size_++;
   return iterator(z, nil);
@@ -221,12 +222,12 @@ typename multiset<Key>::iterator multiset<Key>::insert(const value_type& value) 
 template <typename Key>
 void multiset<Key>::erase(iterator pos) {
   if (pos == end()) return;
-  
+
   Node* z = pos.node();
   Node* y = z;
   Node* x;
   bool y_original_color = y->is_red;
-  
+
   if (z->left == nil) {
     x = z->right;
     transplant(z, z->right);
@@ -249,11 +250,11 @@ void multiset<Key>::erase(iterator pos) {
     y->left->parent = y;
     y->is_red = z->is_red;
   }
-  
+
   if (!y_original_color) {
     erase_fixup(x);
   }
-  
+
   delete z;
   size_--;
 }
@@ -277,7 +278,7 @@ template <typename Key>
 typename multiset<Key>::size_type multiset<Key>::count(const Key& key) const {
   size_type cnt = 0;
   Node* current = root;
-  
+
   while (current != nil) {
     if (key == current->value) {
       cnt++;
@@ -312,16 +313,17 @@ bool multiset<Key>::contains(const Key& key) const {
 }
 
 template <typename Key>
-std::pair<typename multiset<Key>::iterator, typename multiset<Key>::iterator> 
+std::pair<typename multiset<Key>::iterator, typename multiset<Key>::iterator>
 multiset<Key>::equal_range(const Key& key) const {
   return {lower_bound(key), upper_bound(key)};
 }
 
 template <typename Key>
-typename multiset<Key>::iterator multiset<Key>::lower_bound(const Key& key) const {
+typename multiset<Key>::iterator multiset<Key>::lower_bound(
+    const Key& key) const {
   Node* current = root;
   Node* result = nil;
-  
+
   while (current != nil) {
     if (!(current->value < key)) {
       result = current;
@@ -330,15 +332,16 @@ typename multiset<Key>::iterator multiset<Key>::lower_bound(const Key& key) cons
       current = current->right;
     }
   }
-  
+
   return iterator(result, nil);
 }
 
 template <typename Key>
-typename multiset<Key>::iterator multiset<Key>::upper_bound(const Key& key) const {
+typename multiset<Key>::iterator multiset<Key>::upper_bound(
+    const Key& key) const {
   Node* current = root;
   Node* result = nil;
-  
+
   while (current != nil) {
     if (key < current->value) {
       result = current;
@@ -347,13 +350,13 @@ typename multiset<Key>::iterator multiset<Key>::upper_bound(const Key& key) cons
       current = current->right;
     }
   }
-  
+
   return iterator(result, nil);
 }
 
 template <typename Key>
 template <typename... Args>
-std::vector<std::pair<typename multiset<Key>::iterator, bool>> 
+std::vector<std::pair<typename multiset<Key>::iterator, bool>>
 multiset<Key>::insert_many(Args&&... args) {
   std::vector<std::pair<iterator, bool>> result;
   (result.emplace_back(insert(std::forward<Args>(args)), true), ...);
@@ -533,13 +536,14 @@ void multiset<Key>::clear_tree(Node* node) {
 }
 
 template <typename Key>
-typename multiset<Key>::Node* multiset<Key>::copy_tree(Node* node, Node* parent) {
+typename multiset<Key>::Node* multiset<Key>::copy_tree(Node* node,
+                                                       Node* parent) {
   if (node == nil) return nil;  // Compare with nil, not node->nil
-  
+
   Node* new_node = new Node(node->value, parent, node->is_red);
   new_node->left = copy_tree(node->left, new_node);
   new_node->right = copy_tree(node->right, new_node);
-  
+
   return new_node;
 }
 }  // namespace s21

@@ -1,8 +1,8 @@
 #ifndef S21_MULTISET_H_
 #define S21_MULTISET_H_
 
-#include <vector>
 #include <stdexcept>
+#include <vector>
 
 namespace s21 {
 
@@ -31,7 +31,7 @@ class multiset {
    public:
     iterator() : current_(nullptr), nil_(nullptr) {}
     iterator(Node* node, Node* nil) : current_(node), nil_(nil) {}
-    
+
     reference operator*() const;
     iterator& operator++();
     iterator operator++(int);
@@ -78,7 +78,7 @@ class multiset {
   template <typename... Args>
   std::vector<std::pair<iterator, bool>> insert_many(Args&&... args);
 
-private:
+ private:
   Node* nil;  // Объявляем первым
   Node* root;
   size_type size_;
