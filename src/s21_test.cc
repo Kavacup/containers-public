@@ -8,15 +8,8 @@
 #include <stdexcept>
 #include <vector>
 
-#include "include/list/s21_list.h"
-#include "include/map/s21_map.h"
-#include "include/multiset/s21_multiset.h"
-#include "include/queue/s21_queue.h"
-#include "include/rbtree/btree.h"
-#include "include/rbtree/rbtree.h"
-#include "include/set/s21_set.h"
-#include "include/stack/s21_stack.h"
-#include "s21_containers.h"
+#include "include/s21_containers.h"
+#include "include/s21_containersplus.h"
 
 namespace s21 {
 namespace test {
@@ -264,6 +257,22 @@ TEST(StackTest, char_swap_test) {
   EXPECT_EQ(data2.top(), 'e');
 }
 
+TEST(StackTest, InsertManyBack) {
+  s21::stack<int> s({1, 2});
+  s.insert_many_back(3, 4, 5);
+
+  EXPECT_EQ(s.size(), 5);
+  EXPECT_EQ(s.top(), 5);
+  s.pop();
+  EXPECT_EQ(s.top(), 4);
+  s.pop();
+  EXPECT_EQ(s.top(), 3);
+  s.pop();
+  EXPECT_EQ(s.top(), 2);
+  s.pop();
+  EXPECT_EQ(s.top(), 1);
+}
+
 TEST(VectorTest, DefaultConstructor) {
   vector<int> v;
   EXPECT_TRUE(v.empty());
@@ -397,7 +406,41 @@ TEST(VectorTest, Swap) {
   EXPECT_EQ(v2.size(), 3);
 }
 
-// Добавить в namespace test
+TEST(VectorTest, InsertManyMiddle) {
+  vector<int> v = {1, 2, 5, 6};
+  auto it = v.insert_many(v.begin() + 2, 3, 4);
+
+  EXPECT_EQ(v.size(), 6);
+  EXPECT_EQ(*it, 3);
+  EXPECT_EQ(v[0], 1);
+  EXPECT_EQ(v[1], 2);
+  EXPECT_EQ(v[2], 3);
+  EXPECT_EQ(v[3], 4);
+  EXPECT_EQ(v[4], 5);
+  EXPECT_EQ(v[5], 6);
+}
+
+TEST(VectorTest, InsertManyBack) {
+  vector<int> v = {1, 2};
+  v.insert_many_back(3, 4, 5);
+
+  EXPECT_EQ(v.size(), 5);
+  EXPECT_EQ(v[0], 1);
+  EXPECT_EQ(v[1], 2);
+  EXPECT_EQ(v[2], 3);
+  EXPECT_EQ(v[3], 4);
+  EXPECT_EQ(v[4], 5);
+}
+
+TEST(VectorTest, InsertManyEmpty) {
+  vector<int> v;
+  v.insert_many(v.begin(), 1, 2, 3);
+
+  EXPECT_EQ(v.size(), 3);
+  EXPECT_EQ(v[0], 1);
+  EXPECT_EQ(v[1], 2);
+  EXPECT_EQ(v[2], 3);
+}
 
 TEST(ListTest, DefaultConstructor) {
   list<int> l;
@@ -1171,6 +1214,42 @@ TEST(SetTest, FindPerformance) {
   }
 }
 
+TEST(SetTest, InsertMany) {
+  Set<int> s = {10, 20};
+  auto results = s.insert_many(5, 15, 25, 20);
+
+  EXPECT_EQ(s.size(), 5);
+  EXPECT_TRUE(s.contains(5));
+  EXPECT_TRUE(s.contains(10));
+  EXPECT_TRUE(s.contains(15));
+  EXPECT_TRUE(s.contains(20));
+  EXPECT_TRUE(s.contains(25));
+
+  EXPECT_EQ(results.size(), 4);
+  EXPECT_TRUE(results[0].second);
+  EXPECT_TRUE(results[1].second);
+  EXPECT_TRUE(results[2].second);
+  EXPECT_FALSE(results[3].second);
+}
+
+TEST(SetTest, InsertManyEmpty) {
+  Set<int> s;
+  auto results = s.insert_many(3, 1, 4, 1, 5);
+
+  EXPECT_EQ(s.size(), 4);
+  EXPECT_TRUE(s.contains(1));
+  EXPECT_TRUE(s.contains(3));
+  EXPECT_TRUE(s.contains(4));
+  EXPECT_TRUE(s.contains(5));
+
+  EXPECT_EQ(results.size(), 5);
+  EXPECT_TRUE(results[0].second);
+  EXPECT_TRUE(results[1].second);
+  EXPECT_TRUE(results[2].second);
+  EXPECT_FALSE(results[3].second);
+  EXPECT_TRUE(results[4].second);
+}
+
 TEST(ListTest, InsertManyBack) {
   list<int> l;
   l.insert_many_back(1, 2, 3);
@@ -1179,17 +1258,17 @@ TEST(ListTest, InsertManyBack) {
   EXPECT_EQ(l.back(), 3);
 }
 
-TEST(EmptyBSTTest, IsEmpty) {
+TEST(EmptyBST, IsEmpty) {
   Btree<int, int> tree;
   EXPECT_TRUE(tree.empty());
 }
 
-TEST(EmptyBSTTest, Size) {
+TEST(EmptyBST, Size) {
   Btree<int, int> tree;
   EXPECT_EQ(tree.size(), 0);
 }
 
-TEST(EmptyBSTTest, Get) {
+TEST(EmptyBST, Get) {
   Btree<int, int> tree;
   bool thrown = false;
   try {
@@ -1200,20 +1279,20 @@ TEST(EmptyBSTTest, Get) {
   EXPECT_TRUE(thrown);
 }
 
-TEST(EmptyBSTTest, Remove) {
+TEST(EmptyBST, Remove) {
   Btree<int, int> tree;
   int key = 5;
   EXPECT_FALSE(tree.remove(key));
 }
 
-TEST(EmptyBSTTest, Add) {
+TEST(EmptyBST, Add) {
   Btree<int, int> tree;
   int key = 5;
   int value = 54;
   EXPECT_TRUE(tree.add(key, value));
 }
 
-TEST(EmptyBSTTest, AssignEmpty) {
+TEST(EmptyBST, AssignEmpty) {
   Btree<int, int> tree;
   Btree<int, int> tree2;
   tree = tree2;
@@ -1222,7 +1301,7 @@ TEST(EmptyBSTTest, AssignEmpty) {
   EXPECT_TRUE(tree.empty());
 }
 
-TEST(EmptyBSTTest, AssignFilled) {
+TEST(EmptyBST, AssignFilled) {
   Btree<int, int> tree;
   Btree<int, int> tree2;
   ASSERT_TRUE(tree2.add(5, 54));
@@ -1236,7 +1315,7 @@ TEST(EmptyBSTTest, AssignFilled) {
   EXPECT_FALSE(tree.empty());
 }
 
-TEST(EmptyBSTTest, Clear) {
+TEST(EmptyBST, Clear) {
   Btree<int, int> tree;
   ASSERT_EQ(tree.size(), 0);
   tree.clear();
@@ -1244,7 +1323,7 @@ TEST(EmptyBSTTest, Clear) {
   EXPECT_TRUE(tree.empty());
 }
 
-TEST(GeneralBSTTest, AddSameKey) {
+TEST(GeneralBST, AddSameKey) {
   Btree<int, int> tree;
   int key = 5;
   int value = 54;
@@ -1253,7 +1332,7 @@ TEST(GeneralBSTTest, AddSameKey) {
   EXPECT_FALSE(tree.add(key, value * 2));
 }
 
-TEST(GeneralBSTTest, AddSameValue) {
+TEST(GeneralBST, AddSameValue) {
   Btree<int, int> tree;
   int key = 8;
   int value = 54;
@@ -1262,7 +1341,7 @@ TEST(GeneralBSTTest, AddSameValue) {
   EXPECT_TRUE(tree.add(key / 2, value));
 }
 
-TEST(GeneralBSTTest, AddMany) {
+TEST(GeneralBST, AddMany) {
   Btree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -1278,7 +1357,7 @@ TEST(GeneralBSTTest, AddMany) {
   EXPECT_EQ(tree.size(), 9);
 }
 
-TEST(GeneralBSTTest, RemoveSingleRoot) {
+TEST(GeneralBST, RemoveSingleRoot) {
   Btree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -1288,7 +1367,7 @@ TEST(GeneralBSTTest, RemoveSingleRoot) {
   EXPECT_EQ(tree.size(), 0);
 }
 
-TEST(GeneralBSTTest, RemoveRootOnlyOneLeft) {
+TEST(GeneralBST, RemoveRootOnlyOneLeft) {
   Btree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -1299,7 +1378,7 @@ TEST(GeneralBSTTest, RemoveRootOnlyOneLeft) {
   EXPECT_EQ(tree.size(), 1);
 }
 
-TEST(GeneralBSTTest, RemoveRootOnlyOneRight) {
+TEST(GeneralBST, RemoveRootOnlyOneRight) {
   Btree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -1310,7 +1389,7 @@ TEST(GeneralBSTTest, RemoveRootOnlyOneRight) {
   EXPECT_EQ(tree.size(), 1);
 }
 
-TEST(GeneralBSTTest, RemoveRootOnlyImmediateChildren) {
+TEST(GeneralBST, RemoveRootOnlyImmediateChildren) {
   Btree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -1322,7 +1401,7 @@ TEST(GeneralBSTTest, RemoveRootOnlyImmediateChildren) {
   EXPECT_EQ(tree.size(), 2);
 }
 
-TEST(GeneralBSTTest, RemoveRoot) {
+TEST(GeneralBST, RemoveRoot) {
   Btree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -1340,7 +1419,7 @@ TEST(GeneralBSTTest, RemoveRoot) {
   EXPECT_EQ(tree.size(), 8);
 }
 
-TEST(GeneralBSTTest, RemoveNoChildrenLeftmost1) {
+TEST(GeneralBST, RemoveNoChildrenLeftmost1) {
   Btree<int, int> tree;
   int key = 64;
   int value = 64;
@@ -1352,7 +1431,7 @@ TEST(GeneralBSTTest, RemoveNoChildrenLeftmost1) {
   EXPECT_EQ(tree.size(), 2);
 }
 
-TEST(GeneralBSTTest, RemoveNoChildrenLeftmost2) {
+TEST(GeneralBST, RemoveNoChildrenLeftmost2) {
   Btree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -1366,7 +1445,7 @@ TEST(GeneralBSTTest, RemoveNoChildrenLeftmost2) {
   EXPECT_EQ(tree.size(), 4);
 }
 
-TEST(GeneralBSTTest, RemoveNoChildrenLeftmost3) {
+TEST(GeneralBST, RemoveNoChildrenLeftmost3) {
   Btree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -1384,7 +1463,7 @@ TEST(GeneralBSTTest, RemoveNoChildrenLeftmost3) {
   EXPECT_EQ(tree.size(), 8);
 }
 
-TEST(GeneralBSTTest, RemoveNoChildrenRightmost) {
+TEST(GeneralBST, RemoveNoChildrenRightmost) {
   Btree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -1402,7 +1481,7 @@ TEST(GeneralBSTTest, RemoveNoChildrenRightmost) {
   EXPECT_EQ(tree.size(), 8);
 }
 
-TEST(GeneralBSTTest, RemoveNoChildrenNoLeft) {
+TEST(GeneralBST, RemoveNoChildrenNoLeft) {
   Btree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -1420,7 +1499,7 @@ TEST(GeneralBSTTest, RemoveNoChildrenNoLeft) {
   EXPECT_EQ(tree.size(), 8);
 }
 
-TEST(GeneralBSTTest, RemoveNoChildrenNoRight) {
+TEST(GeneralBST, RemoveNoChildrenNoRight) {
   Btree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -1438,7 +1517,7 @@ TEST(GeneralBSTTest, RemoveNoChildrenNoRight) {
   EXPECT_EQ(tree.size(), 8);
 }
 
-TEST(GeneralBSTTest, RemoveLeftmostLeaf) {
+TEST(GeneralBST, RemoveLeftmostLeaf) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1451,7 +1530,7 @@ TEST(GeneralBSTTest, RemoveLeftmostLeaf) {
   EXPECT_EQ(tree.size(), 5);
 }
 
-TEST(GeneralBSTTest, RemoveRightmostLeaf) {
+TEST(GeneralBST, RemoveRightmostLeaf) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1464,7 +1543,7 @@ TEST(GeneralBSTTest, RemoveRightmostLeaf) {
   EXPECT_EQ(tree.size(), 5);
 }
 
-TEST(GeneralBSTTest, RemoveMiddleLeaf) {
+TEST(GeneralBST, RemoveMiddleLeaf) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1477,7 +1556,7 @@ TEST(GeneralBSTTest, RemoveMiddleLeaf) {
   EXPECT_EQ(tree.size(), 5);
 }
 
-TEST(GeneralBSTTest, RemoveAllCases) {
+TEST(GeneralBST, RemoveAllCases) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1496,7 +1575,7 @@ TEST(GeneralBSTTest, RemoveAllCases) {
   EXPECT_EQ(tree.size(), 5);
 }
 
-TEST(GeneralBSTTest, RemoveNonPresent) {
+TEST(GeneralBST, RemoveNonPresent) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1512,7 +1591,7 @@ TEST(GeneralBSTTest, RemoveNonPresent) {
   EXPECT_EQ(tree.size(), 9);
 }
 
-TEST(GeneralBSTTest, RemoveDeepestLeavesFirst) {
+TEST(GeneralBST, RemoveDeepestLeavesFirst) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1541,7 +1620,7 @@ TEST(GeneralBSTTest, RemoveDeepestLeavesFirst) {
   EXPECT_EQ(tree.size(), 0);
 }
 
-TEST(GeneralBSTTest, RemoveAllByRoot) {
+TEST(GeneralBST, RemoveAllByRoot) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1570,7 +1649,7 @@ TEST(GeneralBSTTest, RemoveAllByRoot) {
   EXPECT_EQ(tree.size(), 0);
 }
 
-TEST(GeneralBSTTest, RandomInsertAndRemove) {
+TEST(GeneralBST, RandomInsertAndRemove) {
   constexpr int max_sz = 1000;
   Btree<int, int> tree;
 
@@ -1601,7 +1680,7 @@ TEST(GeneralBSTTest, RandomInsertAndRemove) {
   EXPECT_TRUE(tree.empty());
 }
 
-TEST(GeneralBSTTest, AssignEmpty) {
+TEST(GeneralBST, AssignEmpty) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(5, 54));
   ASSERT_TRUE(tree.add(6, 64));
@@ -1616,7 +1695,7 @@ TEST(GeneralBSTTest, AssignEmpty) {
   EXPECT_TRUE(tree.empty());
 }
 
-TEST(GeneralBSTTest, AssignFilled) {
+TEST(GeneralBST, AssignFilled) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(5, 54));
   ASSERT_TRUE(tree.add(6, 64));
@@ -1634,7 +1713,7 @@ TEST(GeneralBSTTest, AssignFilled) {
   EXPECT_FALSE(tree.empty());
 }
 
-TEST(GeneralBSTTest, Clear) {
+TEST(GeneralBST, Clear) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(5, 54));
   ASSERT_TRUE(tree.add(6, 64));
@@ -1645,14 +1724,14 @@ TEST(GeneralBSTTest, Clear) {
   EXPECT_TRUE(tree.empty());
 }
 
-TEST(CopyBSTTest, Empty) {
+TEST(Copy, Empty) {
   Btree<int, int> tree1;
   Btree<int, int> tree2(tree1);
   EXPECT_EQ(tree2.size(), tree1.size());
   EXPECT_EQ(tree2.empty(), tree1.empty());
 }
 
-TEST(CopyBSTTest, One) {
+TEST(Copy, One) {
   Btree<int, int> tree1;
   ASSERT_TRUE(tree1.add(5, 10));
   Btree<int, int> tree2(tree1);
@@ -1661,7 +1740,7 @@ TEST(CopyBSTTest, One) {
   EXPECT_EQ(tree2.get(5), tree1.get(5));
 }
 
-TEST(CopyBSTTest, Big) {
+TEST(Copy, Big) {
   constexpr int max_sz1 = 100;
   constexpr int max_key = 150;
 
@@ -1691,7 +1770,7 @@ TEST(CopyBSTTest, Big) {
   EXPECT_EQ(tree2.empty(), tree1.empty());
 }
 
-TEST(IteratorsBSTTest, DefaultIterators) {
+TEST(Iterators, DefaultIterators) {
   Btree<int, int> tree;
   Btree<int, int>::Iterator begin = tree.begin();
   Btree<int, int>::Iterator end = tree.end();
@@ -1715,7 +1794,7 @@ TEST(IteratorsBSTTest, DefaultIterators) {
   EXPECT_TRUE(catched);
 }
 
-TEST(IteratorsBSTTest, IteratorSmallTree) {
+TEST(Iterators, IteratorSmallTree) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1733,7 +1812,7 @@ TEST(IteratorsBSTTest, IteratorSmallTree) {
   EXPECT_TRUE(begin == tree.end());
 }
 
-TEST(IteratorsBSTTest, IteratorSmallTreeGetBack) {
+TEST(Iterators, IteratorSmallTreeGetBack) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1756,7 +1835,7 @@ TEST(IteratorsBSTTest, IteratorSmallTreeGetBack) {
   EXPECT_FALSE(begin == tree.end());
 }
 
-TEST(IteratorsBSTTest, IteratorSmallTreeGetBackInfinity) {
+TEST(Iterators, IteratorSmallTreeGetBackInfinity) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1785,7 +1864,7 @@ TEST(IteratorsBSTTest, IteratorSmallTreeGetBackInfinity) {
   EXPECT_FALSE(begin == tree.end());
 }
 
-TEST(IteratorsBSTTest, IteratorDifferentTrees) {
+TEST(Iterators, IteratorDifferentTrees) {
   Btree<int, int> tree1;
   ASSERT_TRUE(tree1.add(64, 128));
   ASSERT_TRUE(tree1.add(32, 64));
@@ -1802,7 +1881,7 @@ TEST(IteratorsBSTTest, IteratorDifferentTrees) {
   EXPECT_TRUE(begin1 != begin2);
 }
 
-TEST(IteratorsBSTTest, IteratorDifferentNodes) {
+TEST(Iterators, IteratorDifferentNodes) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1815,7 +1894,7 @@ TEST(IteratorsBSTTest, IteratorDifferentNodes) {
   EXPECT_FALSE(it1 == it2);
 }
 
-TEST(ReverseIteratorsBSTTest, DefaultIterators) {
+TEST(ReverseIterators, DefaultIterators) {
   Btree<int, int> tree;
   Btree<int, int>::ReverseIterator begin = tree.rbegin();
   Btree<int, int>::ReverseIterator end = tree.rend();
@@ -1839,7 +1918,7 @@ TEST(ReverseIteratorsBSTTest, DefaultIterators) {
   EXPECT_TRUE(catched);
 }
 
-TEST(ReverseIteratorsBSTTest, IteratorSmallTree) {
+TEST(ReverseIterators, IteratorSmallTree) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1857,7 +1936,7 @@ TEST(ReverseIteratorsBSTTest, IteratorSmallTree) {
   EXPECT_TRUE(begin == tree.rend());
 }
 
-TEST(ReverseIteratorsBSTTest, IteratorSmallTreeGetBack) {
+TEST(ReverseIterators, IteratorSmallTreeGetBack) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1880,7 +1959,7 @@ TEST(ReverseIteratorsBSTTest, IteratorSmallTreeGetBack) {
   EXPECT_FALSE(begin == tree.rend());
 }
 
-TEST(ReverseIteratorsBSTTest, IteratorSmallTreeGetBackInfinity) {
+TEST(ReverseIterators, IteratorSmallTreeGetBackInfinity) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1909,7 +1988,7 @@ TEST(ReverseIteratorsBSTTest, IteratorSmallTreeGetBackInfinity) {
   EXPECT_FALSE(begin == tree.rend());
 }
 
-TEST(ReverseIteratorsBSTTest, IteratorDifferentTrees) {
+TEST(ReverseIterators, IteratorDifferentTrees) {
   Btree<int, int> tree1;
   ASSERT_TRUE(tree1.add(64, 128));
   ASSERT_TRUE(tree1.add(32, 64));
@@ -1926,7 +2005,7 @@ TEST(ReverseIteratorsBSTTest, IteratorDifferentTrees) {
   EXPECT_TRUE(begin1 != begin2);
 }
 
-TEST(ReverseIteratorsBSTTest, IteratorDifferentNodes) {
+TEST(ReverseIterators, IteratorDifferentNodes) {
   Btree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -1939,17 +2018,17 @@ TEST(ReverseIteratorsBSTTest, IteratorDifferentNodes) {
   EXPECT_FALSE(it1 == it2);
 }
 // RBTREE
-TEST(EmptyRBTest, IsEmpty) {
+TEST(EmptyRB, IsEmpty) {
   RBtree<int, int> tree;
   EXPECT_TRUE(tree.empty());
 }
 
-TEST(EmptyRBTest, Size) {
+TEST(EmptyRB, Size) {
   RBtree<int, int> tree;
   EXPECT_EQ(tree.size(), 0);
 }
 
-TEST(EmptyRBTest, Get) {
+TEST(EmptyRB, Get) {
   RBtree<int, int> tree;
   bool thrown = false;
   try {
@@ -1960,20 +2039,20 @@ TEST(EmptyRBTest, Get) {
   EXPECT_TRUE(thrown);
 }
 
-TEST(EmptyRBTest, Remove) {
+TEST(EmptyRB, Remove) {
   RBtree<int, int> tree;
   int key = 5;
   EXPECT_FALSE(tree.remove(key));
 }
 
-TEST(EmptyRBTest, Add) {
+TEST(EmptyRB, Add) {
   RBtree<int, int> tree;
   int key = 5;
   int value = 54;
   EXPECT_TRUE(tree.add(key, value));
 }
 
-TEST(EmptyRBTest, AssignEmpty) {
+TEST(EmptyRB, AssignEmpty) {
   RBtree<int, int> tree;
   RBtree<int, int> tree2;
   tree = tree2;
@@ -1982,7 +2061,7 @@ TEST(EmptyRBTest, AssignEmpty) {
   EXPECT_TRUE(tree.empty());
 }
 
-TEST(EmptyRBTest, AssignFilled) {
+TEST(EmptyRB, AssignFilled) {
   RBtree<int, int> tree;
   RBtree<int, int> tree2;
   ASSERT_TRUE(tree2.add(5, 54));
@@ -1996,7 +2075,7 @@ TEST(EmptyRBTest, AssignFilled) {
   EXPECT_FALSE(tree.empty());
 }
 
-TEST(EmptyRBTest, Clear) {
+TEST(EmptyRB, Clear) {
   RBtree<int, int> tree;
   ASSERT_EQ(tree.size(), 0);
   tree.clear();
@@ -2004,7 +2083,7 @@ TEST(EmptyRBTest, Clear) {
   EXPECT_TRUE(tree.empty());
 }
 
-TEST(GeneralRBTest, AddSameKey) {
+TEST(GeneralRB, AddSameKey) {
   RBtree<int, int> tree;
   int key = 5;
   int value = 54;
@@ -2013,7 +2092,7 @@ TEST(GeneralRBTest, AddSameKey) {
   EXPECT_FALSE(tree.add(key, value * 2));
 }
 
-TEST(GeneralRBTest, AddSameValue) {
+TEST(GeneralRB, AddSameValue) {
   RBtree<int, int> tree;
   int key = 8;
   int value = 54;
@@ -2022,7 +2101,7 @@ TEST(GeneralRBTest, AddSameValue) {
   EXPECT_TRUE(tree.add(key / 2, value));
 }
 
-TEST(GeneralRBTest, AddMany) {
+TEST(GeneralRB, AddMany) {
   RBtree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -2038,7 +2117,7 @@ TEST(GeneralRBTest, AddMany) {
   EXPECT_EQ(tree.size(), 9);
 }
 
-TEST(GeneralRBTest, RemoveSingleRoot) {
+TEST(GeneralRB, RemoveSingleRoot) {
   RBtree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -2048,7 +2127,7 @@ TEST(GeneralRBTest, RemoveSingleRoot) {
   EXPECT_EQ(tree.size(), 0);
 }
 
-TEST(GeneralRBTest, RemoveRootOnlyOneLeft) {
+TEST(GeneralRB, RemoveRootOnlyOneLeft) {
   RBtree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -2061,7 +2140,7 @@ TEST(GeneralRBTest, RemoveRootOnlyOneLeft) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveRootOnlyOneRight) {
+TEST(GeneralRB, RemoveRootOnlyOneRight) {
   RBtree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -2074,7 +2153,7 @@ TEST(GeneralRBTest, RemoveRootOnlyOneRight) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveRootOnlyImmediateChildren) {
+TEST(GeneralRB, RemoveRootOnlyImmediateChildren) {
   RBtree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -2088,7 +2167,7 @@ TEST(GeneralRBTest, RemoveRootOnlyImmediateChildren) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveRoot) {
+TEST(GeneralRB, RemoveRoot) {
   RBtree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -2108,7 +2187,7 @@ TEST(GeneralRBTest, RemoveRoot) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveNoChildrenLeftmost1) {
+TEST(GeneralRB, RemoveNoChildrenLeftmost1) {
   RBtree<int, int> tree;
   int key = 64;
   int value = 64;
@@ -2122,7 +2201,7 @@ TEST(GeneralRBTest, RemoveNoChildrenLeftmost1) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveNoChildrenLeftmost2) {
+TEST(GeneralRB, RemoveNoChildrenLeftmost2) {
   RBtree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -2138,7 +2217,7 @@ TEST(GeneralRBTest, RemoveNoChildrenLeftmost2) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveNoChildrenLeftmost3) {
+TEST(GeneralRB, RemoveNoChildrenLeftmost3) {
   RBtree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -2158,7 +2237,7 @@ TEST(GeneralRBTest, RemoveNoChildrenLeftmost3) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveNoChildrenRightmost) {
+TEST(GeneralRB, RemoveNoChildrenRightmost) {
   RBtree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -2178,7 +2257,7 @@ TEST(GeneralRBTest, RemoveNoChildrenRightmost) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveNoChildrenNoLeft) {
+TEST(GeneralRB, RemoveNoChildrenNoLeft) {
   RBtree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -2198,7 +2277,7 @@ TEST(GeneralRBTest, RemoveNoChildrenNoLeft) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveNoChildrenNoRight) {
+TEST(GeneralRB, RemoveNoChildrenNoRight) {
   RBtree<int, int> tree;
   int key = 64;
   int value = 128;
@@ -2218,7 +2297,7 @@ TEST(GeneralRBTest, RemoveNoChildrenNoRight) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveLeftmostLeaf) {
+TEST(GeneralRB, RemoveLeftmostLeaf) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2232,7 +2311,7 @@ TEST(GeneralRBTest, RemoveLeftmostLeaf) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveRightmostLeaf) {
+TEST(GeneralRB, RemoveRightmostLeaf) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2246,7 +2325,7 @@ TEST(GeneralRBTest, RemoveRightmostLeaf) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveMiddleLeaf) {
+TEST(GeneralRB, RemoveMiddleLeaf) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2260,7 +2339,7 @@ TEST(GeneralRBTest, RemoveMiddleLeaf) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveAllCases) {
+TEST(GeneralRB, RemoveAllCases) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2280,7 +2359,7 @@ TEST(GeneralRBTest, RemoveAllCases) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveNonPresent) {
+TEST(GeneralRB, RemoveNonPresent) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2297,7 +2376,7 @@ TEST(GeneralRBTest, RemoveNonPresent) {
   // tree.Print();
 }
 
-TEST(GeneralRBTest, RemoveDeepestLeavesFirst) {
+TEST(GeneralRB, RemoveDeepestLeavesFirst) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2326,7 +2405,7 @@ TEST(GeneralRBTest, RemoveDeepestLeavesFirst) {
   EXPECT_EQ(tree.size(), 0);
 }
 
-TEST(GeneralRBTest, RemoveAllByRoot) {
+TEST(GeneralRB, RemoveAllByRoot) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2355,7 +2434,7 @@ TEST(GeneralRBTest, RemoveAllByRoot) {
   EXPECT_EQ(tree.size(), 0);
 }
 
-TEST(GeneralRBTest, Remove1) {
+TEST(GeneralRB, Remove1) {
   RBtree<int, int> tree;
   // ASSERT_TRUE(tree.Add(14, 14));
   // ASSERT_TRUE(tree.Add(11, 11));
@@ -2402,7 +2481,7 @@ TEST(GeneralRBTest, Remove1) {
   EXPECT_TRUE(tree.empty());
 }
 
-TEST(GeneralRBTest, RandomInsertAndRemove) {
+TEST(GeneralRB, RandomInsertAndRemove) {
   constexpr int max_sz = 1000;
   RBtree<int, int> tree;
 
@@ -2439,7 +2518,7 @@ TEST(GeneralRBTest, RandomInsertAndRemove) {
   EXPECT_TRUE(tree.empty());
 }
 
-TEST(GeneralRBTest, AssignEmpty) {
+TEST(GeneralRB, AssignEmpty) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(5, 54));
   ASSERT_TRUE(tree.add(6, 64));
@@ -2454,7 +2533,7 @@ TEST(GeneralRBTest, AssignEmpty) {
   EXPECT_TRUE(tree.empty());
 }
 
-TEST(GeneralRBTest, AssignFilled) {
+TEST(GeneralRB, AssignFilled) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(5, 54));
   ASSERT_TRUE(tree.add(6, 64));
@@ -2472,7 +2551,7 @@ TEST(GeneralRBTest, AssignFilled) {
   EXPECT_FALSE(tree.empty());
 }
 
-TEST(GeneralRBTest, Clear) {
+TEST(GeneralRB, Clear) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(5, 54));
   ASSERT_TRUE(tree.add(6, 64));
@@ -2483,14 +2562,14 @@ TEST(GeneralRBTest, Clear) {
   EXPECT_TRUE(tree.empty());
 }
 
-TEST(CopyRBTest, Empty) {
+TEST(CopyRB, Empty) {
   RBtree<int, int> tree1;
   RBtree<int, int> tree2(tree1);
   EXPECT_EQ(tree2.size(), tree1.size());
   EXPECT_EQ(tree2.empty(), tree1.empty());
 }
 
-TEST(CopyRBTest, One) {
+TEST(CopyRB, One) {
   RBtree<int, int> tree1;
   ASSERT_TRUE(tree1.add(5, 10));
   RBtree<int, int> tree2(tree1);
@@ -2499,7 +2578,7 @@ TEST(CopyRBTest, One) {
   EXPECT_EQ(tree2.get(5), tree1.get(5));
 }
 
-TEST(CopyRBTest, Big) {
+TEST(CopyRB, Big) {
   constexpr int max_sz1 = 100;
   constexpr int max_key = 150;
 
@@ -2529,7 +2608,7 @@ TEST(CopyRBTest, Big) {
   EXPECT_EQ(tree2.empty(), tree1.empty());
 }
 
-TEST(IteratorsRBTest, DefaultIterators) {
+TEST(IteratorsRB, DefaultIterators) {
   RBtree<int, int> tree;
   RBtree<int, int>::Iterator begin = tree.begin();
   RBtree<int, int>::Iterator end = tree.end();
@@ -2553,7 +2632,7 @@ TEST(IteratorsRBTest, DefaultIterators) {
   EXPECT_TRUE(catched);
 }
 
-TEST(IteratorsRBTest, IteratorSmallTree) {
+TEST(IteratorsRB, IteratorSmallTree) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2571,7 +2650,7 @@ TEST(IteratorsRBTest, IteratorSmallTree) {
   EXPECT_TRUE(begin == tree.end());
 }
 
-TEST(IteratorsRBTest, IteratorSmallTreeGetBack) {
+TEST(IteratorsRB, IteratorSmallTreeGetBack) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2594,7 +2673,7 @@ TEST(IteratorsRBTest, IteratorSmallTreeGetBack) {
   EXPECT_FALSE(begin == tree.end());
 }
 
-TEST(IteratorsRBTest, IteratorSmallTreeGetBackInfinity) {
+TEST(IteratorsRB, IteratorSmallTreeGetBackInfinity) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2623,7 +2702,7 @@ TEST(IteratorsRBTest, IteratorSmallTreeGetBackInfinity) {
   EXPECT_FALSE(begin == tree.end());
 }
 
-TEST(IteratorsRBTest, IteratorDifferentTrees) {
+TEST(IteratorsRB, IteratorDifferentTrees) {
   RBtree<int, int> tree1;
   ASSERT_TRUE(tree1.add(64, 128));
   ASSERT_TRUE(tree1.add(32, 64));
@@ -2640,7 +2719,7 @@ TEST(IteratorsRBTest, IteratorDifferentTrees) {
   EXPECT_TRUE(begin1 != begin2);
 }
 
-TEST(IteratorsRBTest, IteratorDifferentNodes) {
+TEST(IteratorsRB, IteratorDifferentNodes) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2653,7 +2732,7 @@ TEST(IteratorsRBTest, IteratorDifferentNodes) {
   EXPECT_FALSE(it1 == it2);
 }
 
-TEST(ReverseIteratorsRBTest, DefaultIterators) {
+TEST(ReverseIteratorsRB, DefaultIterators) {
   RBtree<int, int> tree;
   RBtree<int, int>::ReverseIterator begin = tree.rbegin();
   RBtree<int, int>::ReverseIterator end = tree.rend();
@@ -2677,7 +2756,7 @@ TEST(ReverseIteratorsRBTest, DefaultIterators) {
   EXPECT_TRUE(catched);
 }
 
-TEST(ReverseIteratorsRBTest, IteratorSmallTree) {
+TEST(ReverseIteratorsRB, IteratorSmallTree) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2695,7 +2774,7 @@ TEST(ReverseIteratorsRBTest, IteratorSmallTree) {
   EXPECT_TRUE(begin == tree.rend());
 }
 
-TEST(ReverseIteratorsRBTest, IteratorSmallTreeGetBack) {
+TEST(ReverseIteratorsRB, IteratorSmallTreeGetBack) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2718,7 +2797,7 @@ TEST(ReverseIteratorsRBTest, IteratorSmallTreeGetBack) {
   EXPECT_FALSE(begin == tree.rend());
 }
 
-TEST(ReverseIteratorsRBTest, IteratorSmallTreeGetBackInfinity) {
+TEST(ReverseIteratorsRB, IteratorSmallTreeGetBackInfinity) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -2747,7 +2826,7 @@ TEST(ReverseIteratorsRBTest, IteratorSmallTreeGetBackInfinity) {
   EXPECT_FALSE(begin == tree.rend());
 }
 
-TEST(ReverseIteratorsRBTest, IteratorDifferentTrees) {
+TEST(ReverseIteratorsRB, IteratorDifferentTrees) {
   RBtree<int, int> tree1;
   ASSERT_TRUE(tree1.add(64, 128));
   ASSERT_TRUE(tree1.add(32, 64));
@@ -2764,7 +2843,7 @@ TEST(ReverseIteratorsRBTest, IteratorDifferentTrees) {
   EXPECT_TRUE(begin1 != begin2);
 }
 
-TEST(ReverseIteratorsRBTest, IteratorDifferentNodes) {
+TEST(ReverseIteratorsRB, IteratorDifferentNodes) {
   RBtree<int, int> tree;
   ASSERT_TRUE(tree.add(64, 128));
   ASSERT_TRUE(tree.add(32, 64));
@@ -3523,7 +3602,7 @@ TEST(MapTest, RandomizedStressTest) {
 }
 
 TEST(MapTest, InsertMany) {
-  s21::map<int, int> s21_map;
+  map<int, int> s21_map;
   s21_map.insert(7, 2);
   auto result = s21_map.insert_many(std::pair(1, 2), std::make_pair(3, 4),
                                     std::make_pair(5, 6), std::make_pair(7, 8),
