@@ -87,6 +87,13 @@ void stack<T>::swap(stack& other) noexcept {
   data_.swap(other.data_);
 }
 
+// insert_many метод
+template <typename T>
+template <typename... Args>
+void stack<T>::insert_many_back(Args&&... args) {
+  ((void)data_.push_back(std::forward<Args>(args)), ...);
+}
+
 }  // namespace s21
 
 #endif  // S21_STACK_TPP_

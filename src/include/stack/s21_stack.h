@@ -39,6 +39,10 @@ class stack {
   void pop();
   void swap(stack& other) noexcept;
 
+  // insert_many метод
+  template <typename... Args>
+  void insert_many_back(Args&&... args);
+
  private:
   vector<T> data_;
 };
