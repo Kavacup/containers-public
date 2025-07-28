@@ -222,32 +222,25 @@ Btree<K, T> &Btree<K, T>::operator=(Btree<K, T> &&tree) {
 }
 
 template <typename K, typename T>
-Btree<K, T>::Iterator::Iterator() : tree_rawptr_(nullptr), tree_ptr_(nullptr) {}
+Btree<K, T>::Iterator::Iterator() : tree_rawptr_(nullptr), isSet_(false) {}
 
 template <typename K, typename T>
 Btree<K, T>::Iterator::Iterator(const Btree<K, T> *tree, bool isSet)
-    : tree_rawptr_(const_cast<Btree<K, T> *>(tree)),
-      tree_ptr_(std::make_shared<Btree<K, T>>(*tree)),
-      isSet_(isSet) {
+    : tree_rawptr_(const_cast<Btree<K, T> *>(tree)), isSet_(isSet) {
   if (!tree) throw std::logic_error("No root present");
   if (isSet) key_ = tree->get_least_key();
 }
 
 template <typename K, typename T>
 Btree<K, T>::Iterator::Iterator(const Btree<K, T>::Iterator &it)
-    : tree_rawptr_(it.tree_rawptr_),
-      tree_ptr_(std::make_shared<Btree<K, T>>(*it.tree_ptr_)),
-      isSet_(it.isSet_),
-      key_(it.key_) {}
+    : tree_rawptr_(it.tree_rawptr_), isSet_(it.isSet_), key_(it.key_) {}
 
 template <typename K, typename T>
 Btree<K, T>::Iterator::Iterator(Btree<K, T>::Iterator &&it) {
   tree_rawptr_ = it.tree_rawptr_;
-  tree_ptr_ = std::move(it.tree_ptr_);
   isSet_ = it.isSet_;
   key_ = it.key_;
   it.tree_rawptr_ = nullptr;
-  it.tree_ptr_ = nullptr;
   it.isSet_ = false;
   it.key_ = 0;
 }
@@ -272,7 +265,6 @@ bool Btree<K, T>::Iterator::operator!=(const Iterator &it) const {
 template <typename K, typename T>
 Btree<K, T>::Iterator &Btree<K, T>::Iterator::operator=(const Iterator &it) {
   tree_rawptr_ = it.tree_rawptr_;
-  tree_ptr_ = std::make_shared<Btree<K, T>>(*(it.tree_ptr_));
   isSet_ = it.isSet_;
   key_ = it.key_;
   return *this;
@@ -281,11 +273,9 @@ Btree<K, T>::Iterator &Btree<K, T>::Iterator::operator=(const Iterator &it) {
 template <typename K, typename T>
 Btree<K, T>::Iterator &Btree<K, T>::Iterator::operator=(Iterator &&it) {
   tree_rawptr_ = it.tree_rawptr_;
-  tree_ptr_ = std::move(it.tree_ptr_);
   isSet_ = it.isSet_;
   key_ = it.key_;
   it.tree_rawptr_ = nullptr;
-  it.tree_ptr_ = nullptr;
   it.isSet_ = false;
   it.key_ = 0;
   return *this;
@@ -353,33 +343,26 @@ T &Btree<K, T>::Iterator::operator*() const {
 
 template <typename K, typename T>
 Btree<K, T>::ReverseIterator::ReverseIterator()
-    : tree_rawptr_(nullptr), tree_ptr_(nullptr), isSet_(false) {}
+    : tree_rawptr_(nullptr), isSet_(false) {}
 
 template <typename K, typename T>
 Btree<K, T>::ReverseIterator::ReverseIterator(const Btree<K, T> *tree,
                                               bool isSet)
-    : tree_rawptr_(const_cast<Btree<K, T> *>(tree)),
-      tree_ptr_(std::make_shared<Btree<K, T>>(*tree)),
-      isSet_(isSet) {
+    : tree_rawptr_(const_cast<Btree<K, T> *>(tree)), isSet_(isSet) {
   if (!tree) throw std::logic_error("No root present");
   if (isSet) key_ = tree->get_largest_key();
 }
 
 template <typename K, typename T>
 Btree<K, T>::ReverseIterator::ReverseIterator(const ReverseIterator &it)
-    : tree_rawptr_(it.tree_rawptr_),
-      tree_ptr_(std::make_shared<Btree<K, T>>(*it.tree_ptr_)),
-      isSet_(it.isSet_),
-      key_(it.key_) {}
+    : tree_rawptr_(it.tree_rawptr_), isSet_(it.isSet_), key_(it.key_) {}
 
 template <typename K, typename T>
 Btree<K, T>::ReverseIterator::ReverseIterator(ReverseIterator &&it) {
   tree_rawptr_ = it.tree_rawptr_;
-  tree_ptr_ = std::move(it.tree_ptr_);
   isSet_ = it.isSet_;
   key_ = it.key_;
   it.tree_rawptr_ = nullptr;
-  it.tree_ptr_ = nullptr;
   it.isSet_ = false;
   it.key_ = 0;
 }
@@ -405,7 +388,6 @@ template <typename K, typename T>
 Btree<K, T>::ReverseIterator &Btree<K, T>::ReverseIterator::operator=(
     const ReverseIterator &it) {
   tree_rawptr_ = it.tree_rawptr_;
-  tree_ptr_ = std::make_shared<Btree<K, T>>(*it.tree_ptr_);
   isSet_ = it.isSet_;
   key_ = it.key_;
   return *this;
@@ -415,11 +397,9 @@ template <typename K, typename T>
 Btree<K, T>::ReverseIterator &Btree<K, T>::ReverseIterator::operator=(
     ReverseIterator &&it) {
   tree_rawptr_ = it.tree_rawptr_;
-  tree_ptr_ = std::move(it.tree_ptr_);
   isSet_ = it.isSet_;
   key_ = it.key_;
   it.tree_rawptr_ = nullptr;
-  it.tree_ptr_ = nullptr;
   it.isSet_ = false;
   it.key_ = 0;
   return *this;
@@ -487,8 +467,13 @@ T &Btree<K, T>::ReverseIterator::operator*() const {
 
 template <typename K, typename T>
 Btree<K, T>::Iterator Btree<K, T>::begin() const {
-  if (!root_) return end();
-  return Iterator(this, true);
+  Iterator it;
+  if (!root_) {
+    it = end();
+  } else {
+    it = Iterator(this, true);
+  }
+  return it;
 }
 
 template <typename K, typename T>
@@ -498,8 +483,13 @@ Btree<K, T>::Iterator Btree<K, T>::end() const {
 
 template <typename K, typename T>
 Btree<K, T>::ReverseIterator Btree<K, T>::rbegin() const {
-  if (!root_) return rend();
-  return ReverseIterator(this, true);
+  ReverseIterator it;
+  if (!root_) {
+    it = rend();
+  } else {
+    it = ReverseIterator(this, true);
+  }
+  return it;
 }
 
 template <typename K, typename T>
@@ -540,14 +530,22 @@ K Btree<K, T>::get_next_key(const K &key) const {
 
 template <typename K, typename T>
 Btree<K, T>::Node *Btree<K, T>::do_tree_next(Node *node, const K &key) const {
-  if (!node) return NULL;
-  if (node->key() > key) {
-    Node *candidate = do_tree_next(node->left(), key);
-    if (candidate) return candidate;
-    return node;
+  Node *next;
+  if (!node) {
+    next = nullptr;
   } else {
-    return do_tree_next(node->right(), key);
+    if (node->key() > key) {
+      Node *candidate = do_tree_next(node->left(), key);
+      if (candidate) {
+        next = candidate;
+      } else {
+        next = node;
+      }
+    } else {
+      next = do_tree_next(node->right(), key);
+    }
   }
+  return next;
 }
 
 template <typename K, typename T>
@@ -560,14 +558,22 @@ K Btree<K, T>::get_prev_key(const K &key) const {
 
 template <typename K, typename T>
 Btree<K, T>::Node *Btree<K, T>::do_tree_prev(Node *node, const K &key) const {
-  if (!node) return NULL;
-  if (node->key() < key) {
-    Node *candidate = do_tree_prev(node->right(), key);
-    if (candidate) return candidate;
-    return node;
+  Node *prev;
+  if (!node) {
+    prev = nullptr;
   } else {
-    return do_tree_prev(node->left(), key);
+    if (node->key() < key) {
+      Node *candidate = do_tree_prev(node->right(), key);
+      if (candidate) {
+        prev = candidate;
+      } else {
+        prev = node;
+      }
+    } else {
+      prev = do_tree_prev(node->left(), key);
+    }
   }
+  return prev;
 }
 
 template <typename K, typename T>

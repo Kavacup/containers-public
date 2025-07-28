@@ -56,7 +56,6 @@ class Btree {
 
    private:
     Btree<K, T> *tree_rawptr_;
-    std::shared_ptr<Btree<K, T>> tree_ptr_;
     bool isSet_;
     K key_;
   };
@@ -84,7 +83,6 @@ class Btree {
 
    private:
     Btree<K, T> *tree_rawptr_;
-    std::shared_ptr<Btree<K, T>> tree_ptr_;
     bool isSet_;
     K key_;
   };
