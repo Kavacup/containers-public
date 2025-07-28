@@ -229,6 +229,31 @@ void vector<T>::reallocate(size_type new_cap) {
   capacity_ = new_cap;
 }
 
+// insert_many методы
+template <typename T>
+template <typename... Args>
+typename vector<T>::iterator vector<T>::insert_many(const_iterator pos,
+                                                    Args&&... args) {
+  size_type offset = pos - begin();
+  reserve(size_ + sizeof...(args));
+
+  for (size_type i = size_; i > offset; --i) {
+    data_[i + sizeof...(args) - 1] = std::move(data_[i - 1]);
+  }
+
+  size_type index = offset;
+  ((void)(new (data_ + index++) T(std::forward<Args>(args))), ...);
+
+  size_ += sizeof...(args);
+  return begin() + offset;
+}
+
+template <typename T>
+template <typename... Args>
+void vector<T>::insert_many_back(Args&&... args) {
+  ((void)emplace_back(std::forward<Args>(args)), ...);
+}
+
 }  // namespace s21
 
 #endif
