@@ -68,18 +68,21 @@ std::pair<typename Set<T>::Iterator, bool> Set<T>::insert(const T& value) {
 template <typename T>
 typename Set<T>::Node* Set<T>::insert_node(Node* node, const T& value,
                                            Node* parent, bool& inserted) {
+  Node* returned = nullptr;
   if (!node) {
     inserted = true;
     Node* new_node = new Node(value);
     new_node->parent = parent;
-    return new_node;
+    returned = new_node;
+  } else {
+    if (value < node->value) {
+      node->left = insert_node(node->left, value, node, inserted);
+    } else if (value > node->value) {
+      node->right = insert_node(node->right, value, node, inserted);
+    }
+    returned = node;
   }
-  if (value < node->value) {
-    node->left = insert_node(node->left, value, node, inserted);
-  } else if (value > node->value) {
-    node->right = insert_node(node->right, value, node, inserted);
-  }
-  return node;
+  return returned;
 }
 
 // Удаление узла
@@ -133,9 +136,15 @@ bool Set<T>::contains(const T& value) const {
 
 template <typename T>
 typename Set<T>::Node* Set<T>::find_node(Node* node, const T& value) const {
-  if (!node || node->value == value) return node;
-  if (value < node->value) return find_node(node->left, value);
-  return find_node(node->right, value);
+  Node* returned = nullptr;
+  if (!node || node->value == value) {
+    returned = node;
+  } else if (value < node->value) {
+    returned = find_node(node->left, value);
+  } else {
+    returned = find_node(node->right, value);
+  }
+  return returned;
 }
 
 template <typename T>
@@ -195,13 +204,18 @@ typename Set<T>::Node* Set<T>::minimum(Node* node) const {
 
 template <typename T>
 typename Set<T>::Node* Set<T>::next_node(Node* node) const {
-  if (node->right) return minimum(node->right);
-  Node* parent = node->parent;
-  while (parent && node == parent->right) {
-    node = parent;
-    parent = parent->parent;
+  Node* returned = nullptr;
+  if (node->right) {
+    returned = minimum(node->right);
+  } else {
+    Node* parent = node->parent;
+    while (parent && node == parent->right) {
+      node = parent;
+      parent = parent->parent;
+    }
+    returned = parent;
   }
-  return parent;
+  return returned;
 }
 
 // Объявление операторов
