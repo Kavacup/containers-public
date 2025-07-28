@@ -2,6 +2,7 @@
 #define S21_MULTISET_H_
 
 #include <vector>
+#include <stdexcept>
 
 namespace s21 {
 
@@ -17,7 +18,7 @@ class multiset {
   class iterator;
 
   multiset();
-  multiset(std::initializer_list<value_type> const& items);
+  explicit multiset(std::initializer_list<value_type> const& items);
   multiset(const multiset& other);
   multiset(multiset&& other) noexcept;
   ~multiset();
@@ -33,7 +34,7 @@ class multiset {
   size_type max_size() const;
 
   void clear();
-  std::pair<iterator, bool> insert(const value_type& value);
+  iterator insert(const value_type& value);
   void erase(iterator pos);
   void swap(multiset& other);
   void merge(multiset& other);
@@ -82,9 +83,11 @@ class multiset<Key>::iterator {
   iterator() : current_(nullptr), nil_(nullptr) {}
   iterator(Node* node, Node* nil) : current_(node), nil_(nil) {}
 
-  reference operator*() const { return current_->value; }
+  reference operator*() const;
   iterator& operator++();
   iterator operator++(int);
+  iterator& operator--();
+  iterator operator--(int);
   bool operator==(const iterator& other) const;
   bool operator!=(const iterator& other) const;
 

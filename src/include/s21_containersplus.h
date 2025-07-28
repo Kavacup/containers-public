@@ -3,6 +3,6 @@
 #define S21_CONTAINERS_PLUS_H_
 
 #include "array/s21_array.h"
-// #include "multiset/s21_multiset.h"
+#include "multiset/s21_multiset.h"
 
 #endif
