@@ -185,7 +185,7 @@ class map {
   /**
    * Inserts new elements into the container
    *
-   * @param args elements to insert
+   * @param args elements of value_type to insert
    *
    * @returns A vector of pairs, where the first element is an iterator to the
    * inserted element (or to the element that prevented the insertion) and the

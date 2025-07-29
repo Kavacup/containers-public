@@ -354,9 +354,9 @@ typename multiset<Key>::iterator multiset<Key>::upper_bound(
 
 template <typename Key>
 template <typename... Args>
-std::vector<std::pair<typename multiset<Key>::iterator, bool>>
+vector<std::pair<typename multiset<Key>::iterator, bool>>
 multiset<Key>::insert_many(Args&&... args) {
-  std::vector<std::pair<iterator, bool>> result;
+  vector<std::pair<iterator, bool>> result;
   (result.emplace_back(insert(std::forward<Args>(args)), true), ...);
   return result;
 }

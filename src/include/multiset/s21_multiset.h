@@ -2,7 +2,8 @@
 #define S21_MULTISET_H_
 
 #include <stdexcept>
-#include <vector>
+
+#include "../vector/s21_vector.h"
 
 namespace s21 {
 
@@ -76,7 +77,7 @@ class multiset {
   iterator lower_bound(const Key& key) const;
   iterator upper_bound(const Key& key) const;
   template <typename... Args>
-  std::vector<std::pair<iterator, bool>> insert_many(Args&&... args);
+  vector<std::pair<iterator, bool>> insert_many(Args&&... args);
 
  private:
   Node* nil;  // Объявляем первым
