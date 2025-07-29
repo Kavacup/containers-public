@@ -22,9 +22,6 @@ clean:
 clang-format:
 	cd ../materials/linters/ && clang-format --verbose -i ../../src/*.cc ../../src/include/*.h ../../src/include/**/*
 
-cppcheck: include/**/*.h include/**/*.tpp *.cc
-	cppcheck --enable=all --std=c++20 --suppress=missingIncludeSystem $^
-
 memleak:
 	cmake -S . -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=OFF
 	cmake --build $(BUILD_DIR)
