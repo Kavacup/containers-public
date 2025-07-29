@@ -594,15 +594,15 @@ TEST(ListTest, InsertMany) {
   EXPECT_EQ(*check++, 4);
   EXPECT_EQ(*check, 5);
 }
-/*
+
 TEST(ListTest, InsertManyFront) {
     list<int> l;
     l.insert_many_front(3, 2, 1);
     EXPECT_EQ(l.size(), 3);
-    EXPECT_EQ(l.front(), 1);
-    EXPECT_EQ(l.back(), 3);
+    EXPECT_EQ(l.front(), 3);
+    EXPECT_EQ(l.back(), 1);
 }
-*/
+
 
 TEST(MultiSetTest, DefaultConstructor) {
   multiset<int> ms;
