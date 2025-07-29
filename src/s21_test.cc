@@ -630,16 +630,8 @@ TEST(MultiSetTest, MoveConstructor) {
   EXPECT_EQ(moved.size(), 3);
   EXPECT_TRUE(original.empty());
 }
-/*
-TEST(MultiSetTest, CopyAssignment) {
-  multiset<int> original({1, 2, 2});
-  multiset<int> copy;
-  copy = original;
-  EXPECT_EQ(copy.size(), 3);
-  EXPECT_EQ(original.size(), 3);
-  EXPECT_EQ(copy.count(2), 2);
-}
-*/
+
+
 TEST(MultiSetTest, MoveAssignment) {
   multiset<int> original({1, 2, 2});
   multiset<int> moved;

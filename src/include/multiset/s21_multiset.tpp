@@ -127,32 +127,28 @@ multiset<Key>::~multiset() {
 }
 
 template <typename Key>
-multiset<Key>& multiset<Key>::operator=(multiset&& other) noexcept {
-  if (this != &other) {
-    clear();      // Очищаем текущие данные
-    swap(other);  // Обмениваем состояние с other
-  }
-  return *this;
+multiset<Key>& multiset<Key>::operator=(const multiset& other) {
+    if (this != &other) {
+        clear();  // Очищаем текущее дерево
+        if (other.root != other.nil) {
+            root = copy_tree(other.root, nil);  // Копируем дерево
+            size_ = other.size_;
+        } else {
+            root = nil;  // Если other пуст, сбрасываем root в nil
+        }
+    }
+    return *this;
 }
 
-// УДАЛИТЬ БЛОК КОДА:
-/*
+// ▼▼▼ Далее идет оператор перемещающего присваивания ▼▼▼
 template <typename Key>
 multiset<Key>& multiset<Key>::operator=(multiset&& other) noexcept {
-  if (this != &other) {
-    clear_tree(root);
-    delete nil;
-
-    root = other.root;
-    nil = other.nil;
-    size_ = other.size_;
-
-    other.root = other.nil;
-    other.size_ = 0;
-  }
-  return *this;
+    if (this != &other) {
+        clear();
+        swap(other);
+    }
+    return *this;
 }
-*/
 
 template <typename Key>
 typename multiset<Key>::iterator multiset<Key>::begin() const {
@@ -536,15 +532,16 @@ void multiset<Key>::clear_tree(Node* node) {
 }
 
 template <typename Key>
-typename multiset<Key>::Node* multiset<Key>::copy_tree(Node* node,
-                                                       Node* parent) {
-  if (node == nil) return nil;  // Compare with nil, not node->nil
+typename multiset<Key>::Node* multiset<Key>::copy_tree(Node* node, Node* parent) {
+    if (node == nil) {  // Используем this->nil (или просто nil, так как это член класса)
+        return nil;
+    }
 
-  Node* new_node = new Node(node->value, parent, node->is_red);
-  new_node->left = copy_tree(node->left, new_node);
-  new_node->right = copy_tree(node->right, new_node);
+    Node* new_node = new Node(node->value, parent, node->is_red);
+    new_node->left = copy_tree(node->left, new_node);
+    new_node->right = copy_tree(node->right, new_node);
 
-  return new_node;
+    return new_node;
 }
 }  // namespace s21
 
