@@ -75,16 +75,7 @@ template <typename Key>
 bool multiset<Key>::iterator::operator!=(const iterator& other) const {
   return current_ != other.current_;
 }
-/*
-template <typename Key>
-multiset<Key>::multiset(multiset&& other) noexcept
-    : nil(other.nil),  // Инициализируем nil первым
-      root(other.root),
-      size_(other.size_) {
-  other.root = other.nil;
-  other.size_ = 0;
-}
-*/
+
 
 template <typename Key>
 multiset<Key>::multiset(std::initializer_list<value_type> const& items)
@@ -140,7 +131,6 @@ multiset<Key>& multiset<Key>::operator=(const multiset& other) {
   return *this;
 }
 
-// ▼▼▼ Далее идет оператор перемещающего присваивания ▼▼▼
 template <typename Key>
 multiset<Key>& multiset<Key>::operator=(multiset&& other) noexcept {
   if (this != &other) {

@@ -616,14 +616,7 @@ TEST(MultiSetTest, InitializerListConstructor) {
   EXPECT_EQ(ms.count(2), 2);
   EXPECT_EQ(ms.count(3), 3);
 }
-/*
-TEST(MultiSetTest, CopyConstructor) {
-  multiset<int> original({1, 1, 2});
-  multiset<int> copy(original);
-  EXPECT_EQ(copy.size(), 3);
-  EXPECT_EQ(copy.count(1), 2);
-}
-*/
+
 TEST(MultiSetTest, MoveConstructor) {
   multiset<int> original({1, 2, 2});
   multiset<int> moved(std::move(original));
@@ -799,25 +792,7 @@ TEST(MultiSetTest, InsertMany) {
     EXPECT_NE(it, ms.end());
   }
 }
-/*
-TEST(MultiSetTest, LargeInsert) {
-  multiset<int> ms;
-  const int count = 1000;
-  for (int i = 0; i < count; ++i) {
-    ms.insert(i % 10);
-  }
-  EXPECT_EQ(ms.size(), count);
-  for (int i = 0; i < 10; ++i) {
-    EXPECT_EQ(ms.count(i), count / 10);
-  }
-}
 
-TEST(MultiSetTest, StringType) {
-  multiset<std::string> ms({"apple", "banana", "apple"});
-  EXPECT_EQ(ms.size(), 3);
-  EXPECT_EQ(ms.count("apple"), 2);
-}
-*/
 TEST(MultiSetTest, RandomInsertErase) {
   multiset<int> ms;
   std::mt19937 rng(42);
