@@ -17,18 +17,18 @@ typename multiset<Key>::reference multiset<Key>::iterator::operator*() const {
 
 template <typename Key>
 typename multiset<Key>::iterator& multiset<Key>::iterator::operator++() {
-  if (current_ == nil_) return *this;
-
-  if (current_->right != nil_) {
-    current_ = current_->right;
-    while (current_->left != nil_) current_ = current_->left;
-  } else {
-    Node* parent = current_->parent;
-    while (parent != nil_ && current_ == parent->right) {
+  if (current_ != nil_) {
+    if (current_->right != nil_) {
+      current_ = current_->right;
+      while (current_->left != nil_) current_ = current_->left;
+    } else {
+      Node* parent = current_->parent;
+      while (parent != nil_ && current_ == parent->right) {
+        current_ = parent;
+        parent = parent->parent;
+      }
       current_ = parent;
-      parent = parent->parent;
     }
-    current_ = parent;
   }
   return *this;
 }
@@ -128,26 +128,26 @@ multiset<Key>::~multiset() {
 
 template <typename Key>
 multiset<Key>& multiset<Key>::operator=(const multiset& other) {
-    if (this != &other) {
-        clear();  // Очищаем текущее дерево
-        if (other.root != other.nil) {
-            root = copy_tree(other.root, nil);  // Копируем дерево
-            size_ = other.size_;
-        } else {
-            root = nil;  // Если other пуст, сбрасываем root в nil
-        }
+  if (this != &other) {
+    clear();  // Очищаем текущее дерево
+    if (other.root != other.nil) {
+      root = copy_tree(other.root, nil);  // Копируем дерево
+      size_ = other.size_;
+    } else {
+      root = nil;  // Если other пуст, сбрасываем root в nil
     }
-    return *this;
+  }
+  return *this;
 }
 
 // ▼▼▼ Далее идет оператор перемещающего присваивания ▼▼▼
 template <typename Key>
 multiset<Key>& multiset<Key>::operator=(multiset&& other) noexcept {
-    if (this != &other) {
-        clear();
-        swap(other);
-    }
-    return *this;
+  if (this != &other) {
+    clear();
+    swap(other);
+  }
+  return *this;
 }
 
 template <typename Key>
@@ -291,16 +291,18 @@ typename multiset<Key>::size_type multiset<Key>::count(const Key& key) const {
 template <typename Key>
 typename multiset<Key>::iterator multiset<Key>::find(const Key& key) const {
   Node* current = root;
+  auto found = end();
   while (current != nil) {
     if (key == current->value) {
-      return iterator(current, nil);
+      found = iterator(current, nil);
+      break;
     } else if (key < current->value) {
       current = current->left;
     } else {
       current = current->right;
     }
   }
-  return end();
+  return found;
 }
 
 template <typename Key>
@@ -399,6 +401,28 @@ void multiset<Key>::right_rotate(Node* y) {
 }
 
 template <typename Key>
+void multiset<Key>::insert_fixup_rotation_1(Node** z) {
+  if (*z == (*z)->parent->right) {
+    *z = (*z)->parent;
+    left_rotate(*z);
+  }
+  (*z)->parent->is_red = false;
+  (*z)->parent->parent->is_red = true;
+  right_rotate((*z)->parent->parent);
+}
+
+template <typename Key>
+void multiset<Key>::insert_fixup_rotation_2(Node** z) {
+  if (*z == (*z)->parent->left) {
+    *z = (*z)->parent;
+    right_rotate(*z);
+  }
+  (*z)->parent->is_red = false;
+  (*z)->parent->parent->is_red = true;
+  left_rotate((*z)->parent->parent);
+}
+
+template <typename Key>
 void multiset<Key>::insert_fixup(Node* z) {
   while (z->parent->is_red) {
     if (z->parent == z->parent->parent->left) {
@@ -409,13 +433,7 @@ void multiset<Key>::insert_fixup(Node* z) {
         z->parent->parent->is_red = true;
         z = z->parent->parent;
       } else {
-        if (z == z->parent->right) {
-          z = z->parent;
-          left_rotate(z);
-        }
-        z->parent->is_red = false;
-        z->parent->parent->is_red = true;
-        right_rotate(z->parent->parent);
+        insert_fixup_rotation_1(&z);
       }
     } else {
       Node* y = z->parent->parent->left;
@@ -425,13 +443,7 @@ void multiset<Key>::insert_fixup(Node* z) {
         z->parent->parent->is_red = true;
         z = z->parent->parent;
       } else {
-        if (z == z->parent->left) {
-          z = z->parent;
-          right_rotate(z);
-        }
-        z->parent->is_red = false;
-        z->parent->parent->is_red = true;
-        left_rotate(z->parent->parent);
+        insert_fixup_rotation_2(&z);
       }
     }
   }
@@ -451,56 +463,66 @@ void multiset<Key>::transplant(Node* u, Node* v) {
 }
 
 template <typename Key>
+void multiset<Key>::erase_fixup_case_1(Node** x) {
+  Node* w = (*x)->parent->right;
+  if (w->is_red) {
+    w->is_red = false;
+    (*x)->parent->is_red = true;
+    left_rotate((*x)->parent);
+    w = (*x)->parent->right;
+  }
+  if (!w->left->is_red && !w->right->is_red) {
+    w->is_red = true;
+    *x = (*x)->parent;
+  } else {
+    if (!w->right->is_red) {
+      w->left->is_red = false;
+      w->is_red = true;
+      right_rotate(w);
+      w = (*x)->parent->right;
+    }
+    w->is_red = (*x)->parent->is_red;
+    (*x)->parent->is_red = false;
+    w->right->is_red = false;
+    left_rotate((*x)->parent);
+    *x = root;
+  }
+}
+
+template <typename Key>
+void multiset<Key>::erase_fixup_case_2(Node** x) {
+  Node* w = (*x)->parent->left;
+  if (w->is_red) {
+    w->is_red = false;
+    (*x)->parent->is_red = true;
+    right_rotate((*x)->parent);
+    w = (*x)->parent->left;
+  }
+  if (!w->right->is_red && !w->left->is_red) {
+    w->is_red = true;
+    *x = (*x)->parent;
+  } else {
+    if (!w->left->is_red) {
+      w->right->is_red = false;
+      w->is_red = true;
+      left_rotate(w);
+      w = (*x)->parent->left;
+    }
+    w->is_red = (*x)->parent->is_red;
+    (*x)->parent->is_red = false;
+    w->left->is_red = false;
+    right_rotate((*x)->parent);
+    *x = root;
+  }
+}
+
+template <typename Key>
 void multiset<Key>::erase_fixup(Node* x) {
   while (x != root && !x->is_red) {
     if (x == x->parent->left) {
-      Node* w = x->parent->right;
-      if (w->is_red) {
-        w->is_red = false;
-        x->parent->is_red = true;
-        left_rotate(x->parent);
-        w = x->parent->right;
-      }
-      if (!w->left->is_red && !w->right->is_red) {
-        w->is_red = true;
-        x = x->parent;
-      } else {
-        if (!w->right->is_red) {
-          w->left->is_red = false;
-          w->is_red = true;
-          right_rotate(w);
-          w = x->parent->right;
-        }
-        w->is_red = x->parent->is_red;
-        x->parent->is_red = false;
-        w->right->is_red = false;
-        left_rotate(x->parent);
-        x = root;
-      }
+      erase_fixup_case_1(&x);
     } else {
-      Node* w = x->parent->left;
-      if (w->is_red) {
-        w->is_red = false;
-        x->parent->is_red = true;
-        right_rotate(x->parent);
-        w = x->parent->left;
-      }
-      if (!w->right->is_red && !w->left->is_red) {
-        w->is_red = true;
-        x = x->parent;
-      } else {
-        if (!w->left->is_red) {
-          w->right->is_red = false;
-          w->is_red = true;
-          left_rotate(w);
-          w = x->parent->left;
-        }
-        w->is_red = x->parent->is_red;
-        x->parent->is_red = false;
-        w->left->is_red = false;
-        right_rotate(x->parent);
-        x = root;
-      }
+      erase_fixup_case_2(&x);
     }
   }
   x->is_red = false;
@@ -532,16 +554,16 @@ void multiset<Key>::clear_tree(Node* node) {
 }
 
 template <typename Key>
-typename multiset<Key>::Node* multiset<Key>::copy_tree(Node* node, Node* parent) {
-    if (node == nil) {  // Используем this->nil (или просто nil, так как это член класса)
-        return nil;
-    }
-
+typename multiset<Key>::Node* multiset<Key>::copy_tree(Node* node,
+                                                       Node* parent) {
+  Node* returned = nil;  // this->nil
+  if (node != nil) {
     Node* new_node = new Node(node->value, parent, node->is_red);
     new_node->left = copy_tree(node->left, new_node);
     new_node->right = copy_tree(node->right, new_node);
-
-    return new_node;
+    returned = new_node;
+  }
+  return returned;
 }
 }  // namespace s21
 

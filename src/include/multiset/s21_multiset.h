@@ -85,8 +85,12 @@ class multiset {
 
   void left_rotate(Node* x);
   void right_rotate(Node* y);
+  void insert_fixup_rotation_1(Node** z);
+  void insert_fixup_rotation_2(Node** z);
   void insert_fixup(Node* z);
   void transplant(Node* u, Node* v);
+  void erase_fixup_case_1(Node** x);
+  void erase_fixup_case_2(Node** x);
   void erase_fixup(Node* x);
   Node* minimum(Node* node) const;
   Node* maximum(Node* node) const;
