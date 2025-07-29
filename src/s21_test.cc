@@ -596,13 +596,12 @@ TEST(ListTest, InsertMany) {
 }
 
 TEST(ListTest, InsertManyFront) {
-    list<int> l;
-    l.insert_many_front(3, 2, 1);
-    EXPECT_EQ(l.size(), 3);
-    EXPECT_EQ(l.front(), 3);
-    EXPECT_EQ(l.back(), 1);
+  list<int> l;
+  l.insert_many_front(3, 2, 1);
+  EXPECT_EQ(l.size(), 3);
+  EXPECT_EQ(l.front(), 3);
+  EXPECT_EQ(l.back(), 1);
 }
-
 
 TEST(MultiSetTest, DefaultConstructor) {
   multiset<int> ms;
@@ -623,7 +622,6 @@ TEST(MultiSetTest, MoveConstructor) {
   EXPECT_EQ(moved.size(), 3);
   EXPECT_TRUE(original.empty());
 }
-
 
 TEST(MultiSetTest, MoveAssignment) {
   multiset<int> original({1, 2, 2});

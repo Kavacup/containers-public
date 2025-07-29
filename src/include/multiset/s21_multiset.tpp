@@ -76,7 +76,6 @@ bool multiset<Key>::iterator::operator!=(const iterator& other) const {
   return current_ != other.current_;
 }
 
-
 template <typename Key>
 multiset<Key>::multiset(std::initializer_list<value_type> const& items)
     : multiset() {
